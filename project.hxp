@@ -37,7 +37,7 @@ class Project extends HXProject
 	/**
 	 * The game's name. Used as the default window title.
 	 */
-	static final TITLE:String = "Friday Night Funkin': JS Engine";
+	static final TITLE:String = "FNF': JS Engine";
 
 	/**
 	 * The name of the generated executable file.
@@ -250,11 +250,36 @@ class Project extends HXProject
 		if (isMobile())
 		{
 			this.window.orientation = Orientation.LANDSCAPE;
-			this.window.fullscreen = false;
+			this.window.fullscreen = true;
 			this.window.resizable = false;
 			this.window.width = 0;
 			this.window.height = 0;
+			this.window.vsync = false;
+			this.window.hardware = true;
+			// Keeps the whole screen usable on phones with notches/cutouts.
+			this.window.allowHighDPI = false;
 		}
+
+		if (isAndroid())
+			configureAndroid();
+	}
+
+	/**
+	 * Android specific settings (manifest, SDK levels, permissions).
+	 */
+	function configureAndroid()
+	{
+		// minSdk 23 = Android 6.0. The prebuilt LuaJIT libraries use stdin/stdout/stderr as real symbols,
+		// which only exist in the system libc from API 23 on (linking for 21 fails with "undefined symbol: stdin").
+		this.config.set("android.minimum-sdk-version", 23);
+		// compileSdk follows this value; current androidx libraries require 35 or newer
+		this.config.set("android.target-sdk-version", 35);
+		this.config.set("android.install-location", "auto");
+
+		// The game keeps its files in /storage/emulated/0/.JSEMobile (assets + mods), which needs storage access:
+		// All files access on Android 11+, read/write on Android 6 to 10 (the manifest keeps legacy storage on).
+		for (permission in ["android.permission.WAKE_LOCK", "android.permission.VIBRATE", "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.MANAGE_EXTERNAL_STORAGE"])
+			this.config.push("android.permission", permission);
 	}
 
 	/**
@@ -274,9 +299,7 @@ class Project extends HXProject
 			case Platform.ANDROID:
 				info('Target Platform: Android');
 			case Platform.IOS:
-				info('Target Platform: IOS');
-			case Platform.HTML5:
-				info('Target Platform: HTML5');
+				info('Target Platform: iOS');
 			default:
 				error('Unsupported platform! (got ${target})');
 		}
@@ -330,10 +353,10 @@ class Project extends HXProject
 					info('Architecture: ARMv7S');
 				case Architecture.ARM64:
 					info('Architecture: ARMx64');
-				case Architecture.MIPS:
-					info('Architecture: MIPS');
-				case Architecture.MIPSEL:
-					info('Architecture: MIPSEL');
+				case Architecture.ARMV7:
+					info('Architecture: ARMv7 (32-bit)');
+				case Architecture.X86:
+					info('Architecture: x86 (32-bit)');
 				case null:
 					if (!isWeb())
 					{
@@ -364,8 +387,8 @@ class Project extends HXProject
 		CRASH_HANDLER.apply(this, true);
 		ACHIEVEMENTS_ALLOWED.apply(this, true);
 		CHECK_FOR_UPDATES.apply(this, true);
-		HSCRIPT_ALLOWED.apply(this, (isDesktop() || isMobile() || isWeb()));
-		DISCORD_ALLOWED.apply(this, (isDesktop() || isMobile()));
+		HSCRIPT_ALLOWED.apply(this, (isDesktop() || isMobile()));
+		DISCORD_ALLOWED.apply(this, isDesktop());
 		SHADERS_ALLOWED.apply(this, true);
 		FUNNY_ALLOWED.apply(this, true);
 		// TITLE_SCREEN_EASTER_EGG.apply(this, true);
@@ -377,7 +400,7 @@ class Project extends HXProject
 
 		// Should be true except on MacOS.
 		// File drop doesn't work there.
-		FEATURE_FILE_DROP.apply(this, !isMac());
+		FEATURE_FILE_DROP.apply(this, isDesktop() && !isMac());
 	}
 
 	/**
@@ -389,9 +412,14 @@ class Project extends HXProject
 		setHaxedef("openfl-enable-handle-error");
 
 		// Enable stack trace tracking. Good for debugging but has a (minor) performance impact. (and also the crash handler)
-		setHaxedef("HXCPP_CHECK_POINTER");
-		setHaxedef("HXCPP_STACK_LINE");
-		setHaxedef("HXCPP_STACK_TRACE");
+		// On mobile these are left out of release builds: phones are far more CPU-bound than a desktop,
+		// and the null-pointer/stack-line checks cost a noticeable amount of frame time.
+		if (!isMobile() || isDebug())
+		{
+			setHaxedef("HXCPP_CHECK_POINTER");
+			setHaxedef("HXCPP_STACK_LINE");
+			setHaxedef("HXCPP_STACK_TRACE");
+		}
 		setHaxedef("HXCPP_CATCH_SEGV");
 		if (HSCRIPT_ALLOWED.isEnabled(this))
 			setHaxedef("hscriptPos");
@@ -409,10 +437,21 @@ class Project extends HXProject
         setHaxedef("HXCPP_GC_DYNAMIC_SIZE");
         setHaxedef("HXCPP_CPP17");
         // setHaxedef("HXCPP_ALIGN_ALLOC");
-        setHaxedef("HXCPP_FAST_LINK");
+        if (!isMobile()) setHaxedef("HXCPP_FAST_LINK");
 		// this is part of ShadowEngines HXCPP
 		// should be fine to keep if you don't use it, but makes it so it doesn't use AVX2
         setHaxedef("HXCPP_NO_ARCH_LEVEL");
+
+		if (!GITHUB_BUILD.isEnabled(this))
+		{
+			// HXCPP caching, which you can carry across projects
+			if (!isWindows())
+				setHaxedef("HXCPP_COMPILE_CACHE", "~/.hxcpp_cache");
+			else
+				setHaxedef("HXCPP_COMPILE_CACHE", "C:/.hxcpp_cache");
+
+			setHaxedef("HXCPP_CACHE_MB", "4000");
+		}
 
 		// If we aren't using the Flixel debugger, strip it out.
 		if (!isDebug())
@@ -446,7 +485,7 @@ class Project extends HXProject
 		}
 		
 		// setHaxedef("HXCPP_PROFILER");
-		setHaxedef("HXCPP_GC_CHECK_LEAKS"); // Idk if this does anything
+		if (!isMobile()) setHaxedef("HXCPP_GC_CHECK_LEAKS"); // Idk if this does anything
 
 		if (ULTRA_OPTIMIZED.isEnabled(this) && !isWeb())
 		{
@@ -546,14 +585,15 @@ class Project extends HXProject
 		addHaxelib('flixel-ui'); // UI framework
 		addHaxelib('grig.audio');
 		addHaxelib('funkin.vis');
-		addHaxelib('flxanimate'); // Texture atlas rendering
-		addHaxelib('hxnativefiledialog');
+		addHaxelib('flxanimate'); // Texture atlas rendering // We need to use flixel-animate, not flxanimate
+		if (isDesktop())
+			addHaxelib('hxnativefiledialog'); // native open/save dialogs (desktop only)
 		addHaxelib('tjson');
 
 		if (isDesktop() && DISCORD_ALLOWED.isEnabled(this))
 			addHaxelib('hxdiscord_rpc'); // Discord API
 
-		if (isDesktop() && LUA_ALLOWED.isEnabled(this))
+		if ((isDesktop() || isMobile()) && LUA_ALLOWED.isEnabled(this))
 			addHaxelib('hxluajit'); // Lua API
 
 		if (isDebug() && isCPP())
@@ -562,7 +602,7 @@ class Project extends HXProject
 		if (isLinux() && !isDebug())
 			addHaxelib("hxgamemode");
 
-		if (isDesktop() && VIDEOS_ALLOWED.isEnabled(this))
+		if ((isDesktop() || isMobile()) && VIDEOS_ALLOWED.isEnabled(this))
 			addHaxelib('hxvlc');
 	}
 
