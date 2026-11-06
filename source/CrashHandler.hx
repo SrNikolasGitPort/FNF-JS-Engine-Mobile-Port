@@ -240,7 +240,7 @@ class Crash extends MusicBeatState
 		add(ohNo3);
 
 		var ohNo4:FlxText = new FlxText(0, 0, 1280,
-			"If you are reporting this bug, Press [F2] to screenshot that error or\nGo to crash/ folder and copy the contents from the recent file.");
+			#if mobile "If you are reporting this bug, take a screenshot of this screen or\nsend the newest file from .JSEMobile/crash/ in your internal storage." #else "If you are reporting this bug, Press [F2] to screenshot that error or\nGo to crash/ folder and copy the contents from the recent file." #end);
 		ohNo4.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, FlxTextAlign.CENTER);
 		ohNo4.alpha = 0;
 		ohNo4.screenCenter();
@@ -263,7 +263,7 @@ class Crash extends MusicBeatState
 			add(crash[i]);
 		}
 
-		var tip:FlxText = new FlxText(180, 0, 1280, "Press any key to restart." + (CrashHandler.extraLines.length > 0 ? " (Press ENTER to Report This Bug)" : " You cannot report this issue."));
+		var tip:FlxText = new FlxText(180, 0, 1280, "Press any key (or tap the screen) to restart." + (CrashHandler.extraLines.length > 0 ? " (Press ENTER to Report This Bug)" : " You cannot report this issue."));
 		tip.setFormat(Paths.font('vcr.ttf'), 36, FlxColor.WHITE, FlxTextAlign.CENTER);
 		tip.alpha = 0;
 		tip.screenCenter();
@@ -292,7 +292,7 @@ class Crash extends MusicBeatState
 	var clicked:Bool = false;
 
 	override public function update(elapsed:Float)
-		if (FlxG.keys.justPressed.ANY && !clicked)
+		if ((FlxG.keys.justPressed.ANY || FlxG.touches.justStarted().length > 0) && !clicked)
 		{
 			FlxTransitionableState.skipNextTransIn = false;
 			if (FlxG.keys.justPressed.ENTER && CrashHandler.extraLines.length < 1)
@@ -334,4 +334,4 @@ class Crash extends MusicBeatState
 				FlxG.switchState(MainMenuState.new);
 			}
 		}
-}
+}
