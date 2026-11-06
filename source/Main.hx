@@ -1,28 +1,22 @@
 package;
 
+import flixel.FlxState;
 import backend.SSPlugin as ScreenShotPlugin;
 import debug.FPSCounter;
 import backend.FunkinGame;
 import lime.app.Application;
 import openfl.Lib;
 import openfl.display.Sprite;
-import flixel.util.typeLimit.NextState;
 #if (linux && !debug)
 import hxgamemode.GamemodeClient;
 #end
 #if (linux || mac)
 import lime.graphics.Image;
 #end
-
-typedef GameStruct =
-{
-  width:Int,
-  height:Int,
-  initialState:Class<FlxState>,
-  framerate:Int,
-  skipSplash:Bool,
-  startFullscreen:Bool
-}
+#if mobile
+import mobile.MobileControls;
+import mobile.backend.StorageUtil;
+#end
 
 #if windows
 @:buildXml('
@@ -38,18 +32,21 @@ typedef GameStruct =
 #end
 class Main extends Sprite
 {
-  public static final game:GameStruct =
-  {
-    width: 1280,
-    height: 720,
-    initialState: TitleState,
-    framerate: 60,
-    skipSplash: true,
-    startFullscreen: false
-  };
+  final game =
+    {
+      width: 1280,
+      height: 720,
+      initialState: InitState,
+      zoom: -1.0,
+      framerate: 60,
+      skipSplash: true,
+      startFullscreen: false
+    };
 
   public static var fpsVar:FPSCounter;
   public static var instance:Main;
+
+  public static final superDangerMode:Bool = Sys.args().contains("-troll");
 
   // You can pretty much ignore everything from here on - your code should go in your states.
 
@@ -78,6 +75,12 @@ class Main extends Sprite
   {
     super();
     instance = this;
+    #if mobile
+    // must come first: moves the working directory to the game folder on the phone (see StorageUtil)
+    StorageUtil.init();
+    #if ios mobile.backend.IosStubs.init(); #end
+    mobile.backend.AndroidLibcShims.init();
+    #end
     CrashHandler.init();
     #if (cpp && windows)
     untyped __cpp__("
@@ -94,15 +97,33 @@ class Main extends Sprite
   public static function isPlayState():Bool
     return Type.getClassName(Type.getClass(FlxG.state)) == 'PlayState';
 
-  public static function getFirstState():NextState
-    return (!ClientPrefs.disableSplash) ? () -> new StartupState() : () -> Type.createInstance(Main.game.initialState, []);
-
   private function setupGame():Void
   {
+    var stageWidth:Int = Lib.current.stage.stageWidth;
+    var stageHeight:Int = Lib.current.stage.stageHeight;
+    #if (openfl <= "9.2.0")
+    if (game.zoom == -1.0)
+    {
+      var ratioX:Float = stageWidth / game.width;
+      var ratioY:Float = stageHeight / game.height;
+      game.zoom = Math.min(ratioX, ratioY);
+      game.width = Math.ceil(stageWidth / game.zoom);
+      game.height = Math.ceil(stageHeight / game.zoom);
+    };
+    #end
     ClientPrefs.loadDefaultStuff();
     #if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
-    final funkinGame:FunkinGame = new FunkinGame(game.width, game.height, InitState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen);
+    // on phones the first state copies the game files out of the APK (first launch only), then runs InitState
+    #if mobile
+    final entryState:Class<FlxState> = mobile.states.MobileInitState;
+    #else
+    final entryState:Class<FlxState> = InitState;
+    #end
+    final funkinGame:FunkinGame = new FunkinGame(game.width, game.height, entryState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen);
+    #if mobile
+    FlxG.signals.postStateSwitch.add(MobileControls.onStateSwitched);
+    #end
     @:privateAccess {
       final soundFrontEnd:flixel.system.frontEnds.SoundFrontEnd = new objects.CustomSoundTray.CustomSoundFrontEnd();
       FlxG.sound = soundFrontEnd;
@@ -119,7 +140,7 @@ class Main extends Sprite
       fpsVar.visible = ClientPrefs.showFPS;
     }
 
-    #if !web
+    #if (!web && !mobile)
     FlxG.plugins.addIfUniqueType(new ScreenShotPlugin());
     #end
 
@@ -178,4 +199,4 @@ class Main extends Sprite
   {
     fpsVar.textColor = color;
   }
-}
+}

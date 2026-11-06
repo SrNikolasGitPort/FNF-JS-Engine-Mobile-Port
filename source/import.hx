@@ -17,10 +17,9 @@ import psychlua.HScript;
 // import psychlua.ScriptHandler;
 #end
 
-#if flixel_animate
-import animate.FlxAnimate;
-import animate.FlxAnimateFrames;
-import backend.PsychFlxAnimate;
+#if flxanimate
+import flxanimate.*;
+import flxanimate.PsychFlxAnimate as FlxAnimate;
 #end
 
 #if MODS_ALLOWED
@@ -35,7 +34,6 @@ import flixel.sound.FlxSound;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxCamera;
-import flixel.FlxState;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
@@ -49,8 +47,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxDestroyUtil;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.FlxSubState;
-import flixel.addons.display.FlxGridOverlay; //still used for the note color substate
-import flixel.addons.display.FlxTiledSprite;
+import flixel.addons.display.FlxGridOverlay;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxObject;
 import flixel.util.FlxSave;
