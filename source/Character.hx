@@ -175,7 +175,7 @@ class Character extends FlxSprite
 	{
 		isAnimateAtlas = false;
 
-		#if flixel_animate
+		#if flxanimate
 		if (Paths.fileExists('images/' + json.image + '/Animation.json', TEXT))
 			isAnimateAtlas = true;
 		#end
@@ -187,10 +187,11 @@ class Character extends FlxSprite
 		{
 			frames = Paths.getMultiAtlas(json.image.split(','));
 		}
-		#if flixel_animate
+		#if flxanimate
 		else
 		{
 			atlas = new FlxAnimate();
+			atlas.showPivot = false;
 			try
 			{
 				Paths.loadAnimateAtlas(atlas, json.image);
@@ -264,7 +265,7 @@ class Character extends FlxSprite
 					else
 						animation.addByPrefix(animAnim, animName, animFps, animLoop);
 				}
-				#if flixel_animate
+				#if flxanimate
 				else
 				{
 					if(animIndices != null && animIndices.length > 0)
@@ -278,7 +279,7 @@ class Character extends FlxSprite
 					addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
 				}
 			}
-			#if flixel_animate
+			#if flxanimate
 			if(isAnimateAtlas) copyAtlasValues();
 			#end
 		}
@@ -291,7 +292,8 @@ class Character extends FlxSprite
 
 		if(isAnimateAtlas) atlas.update(elapsed);
 
-		if (debugMode || (!isAnimateAtlas && animation.curAnim == null) || (isAnimateAtlas && !atlas.isAnimate)) {
+		if(debugMode || (!isAnimateAtlas && animation.curAnim == null) || (isAnimateAtlas && atlas.anim.curSymbol == null))
+		{
 			super.update(elapsed);
 			return;
 		}
@@ -366,7 +368,7 @@ class Character extends FlxSprite
 	}
 
 	inline public function isAnimationNull():Bool
-		return !isAnimateAtlas ? (animation.curAnim == null) : !atlas.isAnimate;
+		return !isAnimateAtlas ? (animation.curAnim == null) : (atlas.anim.curSymbol == null);
 
 	var _lastPlayedAnimation:String;
 	inline public function getAnimationName():String
@@ -385,7 +387,7 @@ class Character extends FlxSprite
 		if(isAnimationNull()) return;
 
 		if(!isAnimateAtlas) animation.curAnim.finish();
-		else atlas.anim.curAnim.curFrame = atlas.anim.curAnim.numFrames - 1;
+		else atlas.anim.curFrame = atlas.anim.length - 1;
 	}
 
 	public function hasAnimation(anim:String):Bool
@@ -397,7 +399,7 @@ class Character extends FlxSprite
 	private function get_animPaused():Bool
 	{
 		if(isAnimationNull()) return false;
-		return !isAnimateAtlas ? animation.curAnim.paused : atlas.anim.paused;
+		return !isAnimateAtlas ? animation.curAnim.paused : atlas.anim.isPlaying;
 	}
 	private function set_animPaused(value:Bool):Bool
 	{
@@ -414,6 +416,9 @@ class Character extends FlxSprite
 
 	public var danced:Bool = false;
 
+	/**
+	 * FOR GF DANCING SHIT
+	 */
 	public function dance()
 	{
 		if (!debugMode && !skipDance && !specialAnim)
@@ -519,8 +524,9 @@ class Character extends FlxSprite
 	}
 
 	// Atlas support
+	// special thanks ne_eo for the references, you're the goat!!
 	public var isAnimateAtlas:Bool = false;
-	#if flixel_animate
+	#if flxanimate
 	public var atlas:FlxAnimate;
 	public override function draw()
 	{

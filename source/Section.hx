@@ -10,7 +10,7 @@ typedef SwagSection =
 	var bpm:Float;
 	var changeBPM:Bool;
 	var altAnim:Bool;
-	@:optional var crossFade:Bool;
+	var crossFade:Bool;
 }
 
 class Section
