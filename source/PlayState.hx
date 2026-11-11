@@ -405,6 +405,9 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		#if mobile
+		mobileHitbox = true; // gameplay uses the hitbox lanes instead of the menu pad
+		#end
 		FlxG.mouse.visible = false;
 		//Stops playing on a height that isn't divisible by 2
 		if (ClientPrefs.ffmpegMode && ClientPrefs.resolution != null) {
@@ -519,6 +522,7 @@ class PlayState extends MusicBeatState
 		camHUD.bgColor.alpha = camOther.bgColor.alpha = 0;
 
 		FlxG.cameras.reset(camGame);
+		#if mobile mobile.FullScreenScaleMode.extend(camGame); #end
 		FlxG.cameras.add(camHUD, false);
 		FlxG.cameras.add(camOther, false);
 		grpHoldSplashes = new FlxTypedGroup<SustainSplash>((ClientPrefs.maxSplashLimit != 0 ? ClientPrefs.maxSplashLimit : 10000));
@@ -674,7 +678,7 @@ class PlayState extends MusicBeatState
 			{
 				for (file in FileSystem.readDirectory(folder))
 				{
-					if(file.endsWith('.lua') && !filesPushed.contains(file))
+					if((file.endsWith('.lua') || file.endsWith('.hx')) && !filesPushed.contains(file))
 					{
 						new FunkinLua(folder + file);
 						filesPushed.push(file);
@@ -1423,7 +1427,7 @@ class PlayState extends MusicBeatState
 			{
 				for (file in FileSystem.readDirectory(folder))
 				{
-					if(file.endsWith('.lua') && !filesPushed.contains(file))
+					if((file.endsWith('.lua') || file.endsWith('.hx')) && !filesPushed.contains(file))
 					{
 						new FunkinLua(folder + file);
 						filesPushed.push(file);
@@ -1501,41 +1505,11 @@ class PlayState extends MusicBeatState
 			return true;
 		}
 
-		var foldersToCheck:Array<String> = [Paths.mods('shaders/')];
-		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			foldersToCheck.insert(0, Paths.mods(Mods.currentModDirectory + '/shaders/'));
-
-		for(mod in Mods.getGlobalMods())
-			foldersToCheck.insert(0, Paths.mods(mod + '/shaders/'));
-
-		for (folder in foldersToCheck)
+		final loaded = shaders.ShaderLoader.load(name);
+		if (loaded != null)
 		{
-			if(FileSystem.exists(folder))
-			{
-				var frag:String = folder + name + '.frag';
-				var vert:String = folder + name + '.vert';
-				var found:Bool = false;
-				if(FileSystem.exists(frag))
-				{
-					frag = File.getContent(frag);
-					found = true;
-				}
-				else frag = null;
-
-				if (FileSystem.exists(vert))
-				{
-					vert = File.getContent(vert);
-					found = true;
-				}
-				else vert = null;
-
-				if(found)
-				{
-					runtimeShaders.set(name, [frag, vert]);
-					//trace('Found shader $name!');
-					return true;
-				}
-			}
+			runtimeShaders.set(name, loaded);
+			return true;
 		}
 		FlxG.log.warn('Missing shader $name .frag AND .vert files!');
 		return false;
@@ -3002,6 +2976,13 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		#if mobile
+		// dialogue/cutscenes need A/B, so they get the pad instead of the hitbox
+		if (mobile.MobileControls.instance != null)
+			mobile.MobileControls.instance.cutsceneMode = inCutscene;
+		if (mobile.MobileControls.instance != null)
+			mobile.MobileControls.instance.touchOnly = psychDialogue != null;
+		#end
 		grpCrossFade.update(elapsed);
 		grpCrossFade.forEachDead(function(img:CrossFade)
 		{
@@ -4734,6 +4715,7 @@ class PlayState extends MusicBeatState
 	}
 
 	public var strumsBlocked:Array<Bool> = [];
+
 	private function keyPressed(key:Int):Void
 	{
 		if(cpuControlled || paused || key < 0) return;
@@ -4813,7 +4795,7 @@ class PlayState extends MusicBeatState
 		var key:Int = getKeyFromEvent(eventKey);
 		// trace('Pressed: ' + eventKey);
 
-		if (!ClientPrefs.controllerMode && key > -1)
+		if ((!ClientPrefs.controllerMode) && key > -1)
 			keyReleased(key);
 	}
 
@@ -4868,7 +4850,7 @@ class PlayState extends MusicBeatState
 				for (i in 0...pressArray.length)
 				{
 					if(pressArray[i] && strumsBlocked[i] != true)
-						onKeyPress(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, -1, keysArray[i][0]));
+						keyPressed(i); // controller / touch: straight to the key logic (onKeyPress ignores events in controller mode)
 				}
 			}
 		}
@@ -5983,6 +5965,9 @@ class PlayState extends MusicBeatState
 				return true;
 			}
 		}
+		// a Haxe script with the same name (stages/foo.hx, custom_events/bar.hx...) is used when there is no .lua
+		if (luaFile.endsWith('.lua'))
+			return startLuasOnFolder(luaFile.substr(0, luaFile.length - 4) + '.hx');
 		#elseif sys
 		var luaToLoad:String = Paths.getPreloadPath(luaFile);
 		if(OpenFlAssets.exists(luaToLoad))
