@@ -4894,7 +4894,7 @@ class PlayState extends MusicBeatState
 				for (i in 0...releaseArray.length)
 				{
 					if(releaseArray[i] || strumsBlocked[i] == true)
-						onKeyRelease(new KeyboardEvent(KeyboardEvent.KEY_UP, true, true, -1, keysArray[i][0]));
+						keyReleased(i);
 				}
 			}
 		}
