@@ -45,6 +45,10 @@ class GameplaySettingsSubState extends BaseOptionsMenu
     final option:Option = new Option('Disable Reset Button', "If checked, pressing Reset won't do anything.", 'noReset', 'bool', false);
     addOption(option);
 
+    final option:Option = new Option('Disable Chart Editor',
+      "If checked, disables the Chart Editor. Try opening it with this option enabled and see what happens!", 'antiCheatEnable', 'bool', false);
+    addOption(option);
+
     final option:Option = new Option('More Spammable Inputs', 'If checked, the input system is more spammable.', 'ezSpam', 'bool', false);
     addOption(option);
 
@@ -75,7 +79,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
     addOption(option);
 
     final option:Option = new Option('Perfect! Hit Window', 'Changes the amount of time you have\nfor hitting a "Perfect!" in milliseconds.', 'perfectWindow',
-      'float', 22.0);
+      'float', 15.0);
     option.displayFormat = '%vms';
     option.scrollSpeed = 15;
     option.minValue = 1.0;

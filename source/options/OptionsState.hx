@@ -21,6 +21,9 @@ class OptionsState extends MusicBeatState
     'Visuals and UI',
     'Gameplay',
     'Misc'
+    #if mobile
+    , 'Mobile Options'
+    #end
   ];
   private var grpOptions:FlxTypedGroup<Alphabet>;
 
@@ -60,6 +63,10 @@ class OptionsState extends MusicBeatState
         LoadingState.loadAndSwitchState(() -> new options.NoteOffsetState());
       case 'Misc':
         openSubState(new options.MiscSettingsSubState());
+      #if mobile
+      case 'Mobile Options':
+        openSubState(new mobile.options.MobileOptionsSubState());
+      #end
     }
   }
 
@@ -70,8 +77,18 @@ class OptionsState extends MusicBeatState
 
   override function create()
   {
-    Paths.clearStoredMemory();
-    Paths.clearUnusedMemory();
+#if mobile
+mobilePadMode = RESETTABLE;
+#end
+    // coming from the main menu nothing big is loaded (that menu already cleaned up): skipping the clean-up is what
+    // made Options open about a second faster. From a song it still frees the song's textures.
+    #if mobile
+    if (onPlayState)
+    #end
+    {
+      Paths.clearStoredMemory();
+      Paths.clearUnusedMemory();
+    }
     mainCamera = initPsychCamera();
     subCamera = new FlxCamera();
     otherCamera = new FlxCamera();
@@ -132,8 +149,19 @@ class OptionsState extends MusicBeatState
     super.create();
   }
 
+  // the option list lives on subCamera, which is drawn ABOVE the camera the sub menus use: without this the
+  // Options entries show through the sub menu (very visible in Mobile Options)
+  override function openSubState(SubState:flixel.FlxSubState)
+  {
+    if (subCamera != null)
+      subCamera.visible = false;
+    super.openSubState(SubState);
+  }
+
   override function closeSubState()
   {
+    if (subCamera != null)
+      subCamera.visible = true;
     super.closeSubState();
     ClientPrefs.saveSettings();
     FlxG.mouse.visible = false;

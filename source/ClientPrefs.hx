@@ -4,6 +4,17 @@ import Controls;
 import flixel.input.keyboard.FlxKey;
 
 class ClientPrefs { //default settings if it can't find a save file containing your current settings
+	//Mobile Settings (only used by touch builds, but kept everywhere so saves stay compatible)
+	public static var mobilePadAlpha:Float = 0.6; // opacity of the menu D-pad / A / B buttons
+	public static var hitboxAlpha:Float = 0.35; // opacity of the gameplay hitbox lanes
+	public static var hitboxStyle:String = 'Gradient'; // Gradient / Flat / Outline
+	public static var hitboxPosition:String = 'Full'; // Full / Bottom
+	public static var hideHitboxHints:Bool = false; // true = the lanes are never drawn (they still work)
+	public static var mobileVibration:Bool = false; // short vibration on every button press
+	public static var screensaver:Bool = false; // let the phone sleep while idle
+	public static var mobileExtraButtons:Bool = false; // shows the Bot Energy button in songs
+	public static var mobileScaleMode:String = 'Ratio'; // Ratio (16:9 with black bars) / Full Screen (normal picture, no bars, no zoom) / Stretched (distorted to the whole screen)
+
 	//Gameplay Settings
 	public static var controllerMode:Bool = false;
 	public static var downScroll:Bool = false;
@@ -14,6 +25,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var complexAccuracy:Bool = false;
 	public static var noMarvJudge:Bool = false;
 	public static var noReset:Bool = false;
+	public static var antiCheatEnable:Bool = false;
 	public static var ezSpam:Bool = false;
 	public static var hitsoundVolume:Float = 0;
 	public static var hitsoundType:String = 'osu!mania';
@@ -30,7 +42,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var oppNoteSplashes:Bool = true;
 	public static var showNPS:Bool = true;
 	public static var showComboInfo:Bool = true;
-	public static var maxSplashLimit:Int = 16;
+	public static var maxSplashLimit:Int = #if mobile 8 #else 16 #end; // fewer note splashes alive at once on phones
 	public static var oppNoteAlpha:Float = 0.65;
 	public static var hideHud:Bool = false;
 	public static var tauntOnGo:Bool = true;
@@ -60,7 +72,6 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var scoreZoom:Bool = true;
 	public static var healthBarAlpha:Float = 1;
 	public static var showFPS:Bool = true;
-	public static var fpsRate:Int = 1;
 	public static var botTxtFade:Bool = true;
 	public static var pauseMusic:String = 'Tea Time';
 	public static var daMenuMusic:String = 'Default';
@@ -77,7 +88,8 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var lowQuality:Bool = false;
 	public static var globalAntialiasing:Bool = true;
 	public static var shaders:Bool = true;
-	public static var cacheOnGPU:Bool = false;
+	// phones: upload textures to the GPU and free the CPU copy (much less RAM, fewer out-of-memory closes)
+	public static var cacheOnGPU:Bool = #if mobile true #else false #end;
 	public static var dynamicSpawnTime:Bool = false;
 	public static var noteSpawnTime:Float = 1;
 	public static var resolution:String = '1280x720';
@@ -324,6 +336,34 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 				Reflect.setField(FlxG.sound, flixelS, flxProp);
 		}
 
+		#if mobile
+		// one-time reset: the Perfect! window could end up at a wrong value (e.g. 11ms) after scrolling the option with touch
+		if (FlxG.save.data.perfectWindowFixed != true)
+		{
+			perfectWindow = 15.0;
+			FlxG.save.data.perfectWindow = 15.0;
+			FlxG.save.data.perfectWindowFixed = true;
+			FlxG.save.flush();
+		}
+		// 32-bit phones run out of memory easily (crash when a song loads): lighter defaults, applied once
+		#if mobile lime.system.System.allowScreenTimeout = screensaver; #end
+
+		if (FlxG.save.data.lowMemoryApplied != true)
+		{
+			if (mobile.backend.DeviceInfo.is32Bit)
+			{
+				cacheOnGPU = true;
+				maxSplashLimit = 4;
+				FlxG.save.data.cacheOnGPU = true;
+				FlxG.save.data.maxSplashLimit = 4;
+			}
+			FlxG.save.data.lowMemoryApplied = true;
+			FlxG.save.flush();
+		}
+		// the touch hitbox is read through Controls like a gamepad, never through keyboard events
+		controllerMode = true;
+		#end
+
 		#if DISCORD_ALLOWED DiscordClient.check(); #end
 
 		var save:FlxSave = new FlxSave();
@@ -338,6 +378,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			reloadControls();
 		}
 	}
+
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic):Dynamic {
 		return (gameplaySettings.exists(name) ? gameplaySettings.get(name) : defaultValue);
