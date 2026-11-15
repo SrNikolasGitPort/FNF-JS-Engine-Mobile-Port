@@ -206,8 +206,24 @@ class Paths
       }
     }
     // run the garbage collector for good measure lmfao
-    compress();
+    collectGarbage();
+  }
+
+  static var lastCollect:Float = -100;
+
+  /**
+   * A full collection + compaction takes about half a second on a phone, and the menus call clearStoredMemory() and
+   * clearUnusedMemory() one right after the other (Options took ~1 s to open because of that). A second collection
+   * within a short time frees almost nothing, so it is skipped.
+   */
+  static function collectGarbage():Void
+  {
+    final now = haxe.Timer.stamp();
+    if (now - lastCollect < 0.75)
+      return;
     gc(true);
+    compress();
+    lastCollect = haxe.Timer.stamp();
   }
 
   // define the locally tracked assets
@@ -234,8 +250,7 @@ class Paths
     // flags everything to be cleared out next unused memory clear
     localTrackedAssets = [];
     #if !html5 openfl.Assets.cache.clear("songs"); #end
-    gc(true);
-    compress();
+    collectGarbage();
   }
 
   inline static function destroyGraphic(graphic:FlxGraphic)
@@ -546,7 +561,6 @@ class Paths
  		if (!warnedMissingAssets.exists(file))
 		{
 			warnedMissingAssets.set(file, true);
-			trace('oh no its returning null NOOOO ($file)');
 		}
 		return null;
       }
@@ -840,7 +854,6 @@ class Paths
       return sound;
     }
 
-    trace('oh no its returning null NOOOO ($file)');
     return null;
   }
 
@@ -848,7 +861,13 @@ class Paths
   // Loads mods.
   inline static public function mods(key:String = '')
   {
+    // Android: Lime/SDL open a RELATIVE path inside the APK's assets, so files that only exist in the
+    // mods folder (images, music, fonts, videos) would never be found. An absolute path goes to the real file.
+    #if (android || ios)
+    return mobile.backend.StorageUtil.directory + 'mods/' + key;
+    #else
     return 'mods/' + key;
+    #end
   }
 
   // Loads fonts in mods/fonts.
@@ -926,8 +945,8 @@ class Paths
   {
     if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
     {
-      var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
-      if (FileSystem.exists(fileToCheck))
+      var fileToCheck:String = existingPath(mods(Mods.currentModDirectory + '/' + key));
+      if (fileToCheck != null)
       {
         return fileToCheck;
       }
@@ -935,10 +954,20 @@ class Paths
 
     for (mod in Mods.getGlobalMods())
     {
-      var fileToCheck:String = mods(mod + '/' + key);
-      if (FileSystem.exists(fileToCheck)) return fileToCheck;
+      var fileToCheck:String = existingPath(mods(mod + '/' + key));
+      if (fileToCheck != null) return fileToCheck;
     }
-    return 'mods/' + key;
+    return existingPath(mods(key)) ?? mods(key);
+  }
+
+  /** `path` if it exists; on Android also the same path with different upper/lower case; otherwise null. */
+  static inline function existingPath(path:String):Null<String>
+  {
+    #if android
+    return mobile.backend.PathCase.resolve(path);
+    #else
+    return FileSystem.exists(path) ? path : null;
+    #end
   }
 
   public static function getBackupFilePath(songPath:String, diff:String):String
