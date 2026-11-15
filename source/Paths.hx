@@ -15,13 +15,15 @@ import openfl.system.System;
 import openfl.utils.AssetType;
 #if cpp
 import cpp.vm.Gc;
+#elseif hl
+import hl.Gc;
 #end
 
 @:access(openfl.display.BitmapData)
 // @:nullSafety // not yet
 class Paths
 {
-  inline public static var SOUND_EXT = "ogg";
+  inline public static var SOUND_EXT = #if web "mp3" #else "ogg" #end;
   inline public static var VIDEO_EXT = "mp4";
   inline public static var IMAGE_EXT = "png";
 
@@ -39,109 +41,116 @@ class Paths
   public static var splashConfigs:Map<String, NoteSplash.NoteSplashConfig> = new Map();
   public static var splashAnimCountMap:Map<String, Int> = new Map();
 
-  public static var defaultSkin:String = 'noteskins/NOTE_assets';
+  public static var defaultSkin = 'noteskins/NOTE_assets' + Note.getNoteSkinPostfix();
 
-  static inline function fallbackSkin():String
-    return PlayState.isPixelStage ? 'noteskins/NOTE_assets' : 'noteskins/NOTE_assets' + Note.getNoteSkinPostfix();
-
-  static inline function defaultSplash():String
-    return 'noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix();
-
-  public static function initDefaultSkin(?noteSkin:String)
+  // Function that initializes the first note. This way, we can recycle the notes
+  public static function initDefaultSkin(?noteSkin:String, ?inEditor:Bool = false)
   {
-    defaultSkin = (noteSkin != null && noteSkin.length > 0) ? noteSkin : fallbackSkin();
+    if (noteSkin.length > 0) defaultSkin = noteSkin;
+    else if (!PlayState.isPixelStage) defaultSkin = 'noteskins/NOTE_assets' + Note.getNoteSkinPostfix();
+    else
+      defaultSkin = 'noteskins/NOTE_assets';
+    trace(defaultSkin);
   }
 
   public static function initNote(?noteSkin:String)
   {
-    if (noteSkin == null || noteSkin.length < 1) noteSkin = defaultSkin;
+    // Do this to be able to just copy over the note animations and not reallocate it
+    if (noteSkin.length < 1) noteSkin = defaultSkin;
+    var spr:FlxSprite = new FlxSprite();
+    spr.frames = getSparrowAtlas(noteSkin.length > 1 ? noteSkin : defaultSkin);
 
-    final spr = new FlxSprite(), frames = getSparrowAtlas(noteSkin) ?? getSparrowAtlas(defaultSkin);
-    if (frames == null) return;
-
-    spr.frames = frames;
-
-    // old versions misspelled purple as 'pruple'
-    spr.animation.addByPrefix('purpleholdend', 'pruple end hold');
-    
+    // Use a for loop for adding all of the animations in the note spritesheet, otherwise it won't find the animations for the next recycle
     for (d in 0...Note.colArray.length)
     {
+      if (d == 0) spr.animation.addByPrefix('purpleholdend', 'pruple end hold'); // ?????
       spr.animation.addByPrefix(Note.colArray[d] + 'holdend', Note.colArray[d] + ' hold end');
       spr.animation.addByPrefix(Note.colArray[d] + 'hold', Note.colArray[d] + ' hold piece');
       spr.animation.addByPrefix(Note.colArray[d] + 'Scroll', Note.colArray[d] + '0');
     }
-    noteSkinFramesMap.set(noteSkin, frames);
+    noteSkinFramesMap.set(noteSkin, spr.frames);
     noteSkinAnimsMap.set(noteSkin, spr.animation);
   }
 
   // Note Splash initialization
   public static function initSplash(?splashSkin:String)
   {
-    final skin:String = (splashSkin != null && splashSkin.length > 0) ? splashSkin : defaultSplash();
-    if (splashSkinFramesMap.exists(skin)) return;
-    
-    final frames = getSparrowAtlas(skin) ?? getSparrowAtlas(defaultSplash());
-    if (frames == null) return;
+    var skin:String = (splashSkin != null && splashSkin.length > 0) ? splashSkin : 'noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix();
+    splashFrames = getSparrowAtlas(skin);
+    if (splashFrames == null) splashFrames = getSparrowAtlas('noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix());
 
-    var animation, host = new FlxSprite();
-    host.frames = frames;
-    animation = new FlxAnimationController(host);
+    // Do this to be able to just copy over the splash animations and not reallocate it
 
-    var maxAnims = 0, animName, config = splashConfigs.get(skin);
+    var spr:FlxSprite = new FlxSprite();
+    spr.frames = splashFrames;
+    splashAnimation = new FlxAnimationController(spr);
+
+    // Use a for loop for adding all of the animations in the splash spritesheet, otherwise it won't find the animations for the next recycle
+
+    var config = splashConfigs.get(skin);
     if (config == null) config = initSplashConfig(skin);
-    animName = (config != null && config.anim != null && config.anim.length > 0) ? config.anim : "note splash";
-    
-    // searching for a 10th set will match set 1's frames, producing a phantom set at 9+
-    while (maxAnims < 8 && addAnimSet(animation, animName, maxAnims + 1)) maxAnims++;
-    if (maxAnims == 0) return;
+    var maxAnims:Int = 0;
+    var animName:String = (config != null && config.anim != null && config.anim.length > 0) ? config.anim : "note splash";
 
-    splashFrames = frames;
-    splashAnimation = animation;
-    splashSkinFramesMap.set(skin, frames);
-    splashSkinAnimsMap.set(skin, animation);
-    splashAnimCountMap.set(skin, maxAnims);
+    var shouldBreakLoop = false;
+    while (!shouldBreakLoop)
+    {
+      var animID:Int = maxAnims + 1;
+      for (i in 0...Note.colArray.length)
+      {
+        if (!addAnimAndCheck('note$i-$animID', '$animName ${Note.colArray[i]} $animID', 24, false))
+        {
+          // Reached the maximum amount of anims, break the loop
+          shouldBreakLoop = true;
+          break;
+        }
+      }
+      if (!shouldBreakLoop) maxAnims++;
+      else
+        break;
+      // trace('currently: $maxAnims');
+    }
+    splashSkinFramesMap.set(splashSkin, splashFrames);
+    splashSkinAnimsMap.set(splashSkin, splashAnimation);
+    splashAnimCountMap.set(splashSkin, maxAnims);
   }
 
-  static function addAnimSet(animation:FlxAnimationController, animName:String, animID:Int):Bool
+  public static function addAnimAndCheck(name:String, anim:String, ?framerate:Int = 24, ?loop:Bool = false)
   {
-    final found = [], prefixes = [for (col in Note.colArray) '$animName $col $animID'], names = [for (i in 0...Note.colArray.length) 'note$i-$animID'];
+    var animFrames = [];
+    @:privateAccess
+    splashAnimation.findByPrefix(animFrames, anim); // adds valid frames to animFrames
 
-    for (prefix in prefixes)
-    {
-      @:privateAccess animation.findByPrefix(found, prefix);
-      if (found.length < 1) return false;
-    }
+    if (animFrames.length < 1) return false;
 
-    for (i in 0...names.length) animation.addByPrefix(names[i], prefixes[i], 24, false);
+    splashAnimation.addByPrefix(name, anim, framerate, loop);
     return true;
   }
 
-  public static function initSplashConfig(skin:String):Null<NoteSplash.NoteSplashConfig>
+  public static function initSplashConfig(skin:String)
   {
-    var lines:Array<String> = [];
-    for (path in [Paths.modsTxt(skin), Paths.getSharedPath('images/$skin.txt'), Paths.getSharedPath('images/' + defaultSplash() + '.txt')
-    ])
-    {
-      lines = CoolUtil.coolTextFile(path).filter(line -> line.length > 0);
-      if (lines.length >= 2) break;
-    }
-    if (lines.length < 2) return null;
+    var path:String = Paths.getSharedPath('images/' + skin + '.txt');
+    if (!FileSystem.exists(path)) path = Paths.modsTxt(skin);
+    if (!FileSystem.exists(path)) path = Paths.getSharedPath('images/noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix() + '.txt');
 
-    final whitespace = ~/\s+/;
-    final framerates = whitespace.split(lines[1]);
-    var parts, config:NoteSplash.NoteSplashConfig, offsets:Array<Array<Float>> = [];
-    for (i in 2...lines.length)
-    {
-      parts = whitespace.split(lines[i]);
-      offsets.push([Std.parseFloat(parts[0]), Std.parseFloat(parts[1])]);
-    }
+    var configFile:Array<String> = CoolUtil.coolTextFile(path);
 
-    config = {
-      anim: lines[0],
-      minFps: Std.parseInt(framerates[0]),
-      maxFps: Std.parseInt(framerates[1]),
-      offsets: offsets
-    };
+    if (configFile.length < 1) return null;
+
+    var framerates:Array<String> = configFile[1].split(' ');
+    var offs:Array<Array<Float>> = [];
+    for (i in 2...configFile.length)
+    {
+      var animOffs:Array<String> = configFile[i].split(' ');
+      offs.push([Std.parseFloat(animOffs[0]), Std.parseFloat(animOffs[1])]);
+    }
+    var config:NoteSplash.NoteSplashConfig =
+      {
+        anim: configFile[0],
+        minFps: Std.parseInt(framerates[0]),
+        maxFps: Std.parseInt(framerates[1]),
+        offsets: offs
+      };
     splashConfigs.set(skin, config);
     return config;
   }
@@ -163,6 +172,8 @@ class Paths
   {
     #if cpp
     Gc.run(major);
+    #elseif hl
+    Gc.major();
     #end
   }
 
@@ -170,6 +181,8 @@ class Paths
   {
     #if cpp
     Gc.compact();
+    #elseif hl
+    Gc.major();
     #end
   }
 
@@ -193,8 +206,24 @@ class Paths
       }
     }
     // run the garbage collector for good measure lmfao
-    compress();
+    collectGarbage();
+  }
+
+  static var lastCollect:Float = -100;
+
+  /**
+   * A full collection + compaction takes about half a second on a phone, and the menus call clearStoredMemory() and
+   * clearUnusedMemory() one right after the other (Options took ~1 s to open because of that). A second collection
+   * within a short time frees almost nothing, so it is skipped.
+   */
+  static function collectGarbage():Void
+  {
+    final now = haxe.Timer.stamp();
+    if (now - lastCollect < 0.75)
+      return;
     gc(true);
+    compress();
+    lastCollect = haxe.Timer.stamp();
   }
 
   // define the locally tracked assets
@@ -220,9 +249,8 @@ class Paths
     }
     // flags everything to be cleared out next unused memory clear
     localTrackedAssets = [];
-    openfl.Assets.cache.clear("songs");
-    gc(true);
-    compress();
+    #if !html5 openfl.Assets.cache.clear("songs"); #end
+    collectGarbage();
   }
 
   inline static function destroyGraphic(graphic:FlxGraphic)
@@ -411,6 +439,9 @@ class Paths
   {
     var formattedDifficulty:String = formatToSongPath(difficulty);
     if (difficulty.contains(' ')) difficulty = formattedDifficulty;
+    #if html5
+    return 'songs:assets/songs/${formatToSongPath(song)}/Voices.$SOUND_EXT';
+    #else
     if (difficulty != null)
     {
       var songKey:String = '${formatToSongPath(song)}/Voices';
@@ -427,6 +458,7 @@ class Paths
     if (postfix != null) songKey += '-' + postfix;
     var voices = returnSound('songs', songKey);
     return voices;
+    #end
   }
 
   // Loads the instrumental. Crucial for generateSong
@@ -434,6 +466,9 @@ class Paths
   {
     var formattedDifficulty:String = formatToSongPath(difficulty);
     if (difficulty.contains(' ')) difficulty = formattedDifficulty;
+    #if html5
+    return 'songs:assets/songs/${formatToSongPath(song)}/Inst.$SOUND_EXT';
+    #else
     if (difficulty != null)
     {
       var songKey:String = '${formatToSongPath(song)}/Inst-$difficulty';
@@ -447,6 +482,7 @@ class Paths
     var songKey:String = '${formatToSongPath(song)}/Inst';
     var inst = returnSound('songs', songKey);
     return inst;
+    #end
   }
 
   static public function playMenuMusic(force:Bool = false, volume:Float = 1):Void
@@ -525,7 +561,6 @@ class Paths
  		if (!warnedMissingAssets.exists(file))
 		{
 			warnedMissingAssets.set(file, true);
-			trace('oh no its returning null NOOOO ($file)');
 		}
 		return null;
       }
@@ -819,7 +854,6 @@ class Paths
       return sound;
     }
 
-    trace('oh no its returning null NOOOO ($file)');
     return null;
   }
 
@@ -827,7 +861,13 @@ class Paths
   // Loads mods.
   inline static public function mods(key:String = '')
   {
+    // Android: Lime/SDL open a RELATIVE path inside the APK's assets, so files that only exist in the
+    // mods folder (images, music, fonts, videos) would never be found. An absolute path goes to the real file.
+    #if (android || ios)
+    return mobile.backend.StorageUtil.directory + 'mods/' + key;
+    #else
     return 'mods/' + key;
+    #end
   }
 
   // Loads fonts in mods/fonts.
@@ -905,8 +945,8 @@ class Paths
   {
     if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
     {
-      var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
-      if (FileSystem.exists(fileToCheck))
+      var fileToCheck:String = existingPath(mods(Mods.currentModDirectory + '/' + key));
+      if (fileToCheck != null)
       {
         return fileToCheck;
       }
@@ -914,10 +954,20 @@ class Paths
 
     for (mod in Mods.getGlobalMods())
     {
-      var fileToCheck:String = mods(mod + '/' + key);
-      if (FileSystem.exists(fileToCheck)) return fileToCheck;
+      var fileToCheck:String = existingPath(mods(mod + '/' + key));
+      if (fileToCheck != null) return fileToCheck;
     }
-    return 'mods/' + key;
+    return existingPath(mods(key)) ?? mods(key);
+  }
+
+  /** `path` if it exists; on Android also the same path with different upper/lower case; otherwise null. */
+  static inline function existingPath(path:String):Null<String>
+  {
+    #if android
+    return mobile.backend.PathCase.resolve(path);
+    #else
+    return FileSystem.exists(path) ? path : null;
+    #end
   }
 
   public static function getBackupFilePath(songPath:String, diff:String):String
@@ -927,133 +977,72 @@ class Paths
   }
   #end
 
-	#if flixel_animate
-	/**
-	 * Loads a Texture Atlas (Animate) export onto the given sprite.
-	 *
-	 * Resolves all files (`Animation.json`, `metadata.json`, `spritemapN.json`,
-	 * `spritemapN.png`) through Psych's mod-aware path system, then hands the
-	 * parsed inputs to `animate.FlxAnimateFrames.fromAnimate(...)`.
-	 *
-	 * @param spr             Target `animate.FlxAnimate` sprite.
-	 * @param folderOrImg     Either a folder path under `images/` (e.g. `'characters/bf'`)
-	 *                        or a pre-resolved `FlxGraphic` of the spritemap when
-	 *                        `spriteJson` is also supplied.
-	 * @param spriteJson      Optional override path or raw JSON string for `spritemap0.json`.
-	 * @param animationJson   Optional override path or raw JSON string for `Animation.json`.
-	 */
-	/**
-	 * Loads an Adobe Animate texture atlas into `spr`.
-	 *
-	 * @param swfMode  When true, nested movieclip symbols advance their own
-	 *                 timelines and bake every frame, rendering like a real SWF
-	 *                 player. When false (default) movieclips render statically
-	 *                 (first frame only). This is a *load-time* setting baked into
-	 *                 the atlas, so changing it requires a fresh parse.
-	 * @param unique   Force a fresh parse instead of returning the cached atlas.
-	 *                 Needed when toggling `swfMode` on an already-cached atlas
-	 *                 (e.g. the character editor). Leave false for gameplay so the
-	 *                 atlas is loaded once and reused.
-	 */
-	public static function loadAnimateAtlas(spr:FlxAnimate, folderOrImg:Dynamic, spriteJson:Dynamic = null, animationJson:Dynamic = null,
-			?swfMode:Bool = false, ?unique:Bool = false) {
-		var settings:animate.FlxAnimateFrames.FlxAnimateSettings = {swfMode: swfMode};
-		var animationContent:String = null;
-		var spritemaps:Array<animate.FlxAnimateFrames.SpritemapInput> = [];
-		var cacheKey:String = null;
+  #if flxanimate
+  public static function loadAnimateAtlas(spr:FlxAnimate, folderOrImg:Dynamic, spriteJson:Dynamic = null, animationJson:Dynamic = null)
+  {
+    var changedAnimJson = false;
+    var changedAtlasJson = false;
+    var changedImage = false;
 
-		// Some Animate exports save JSON with a UTF-8 BOM (0xEF 0xBB 0xBF), which
-		// haxe.format.JsonParser rejects with "Invalid char 65279 at position 0".
-		inline function stripBom(str:String):String {
-			if (str != null && str.length > 0 && str.charCodeAt(0) == 0xFEFF)
-				return str.substr(1);
-			return str;
-		}
-		
-		// Returns null instead of throwing when the file isn't there
-		inline function optionalText(path:String):String {
-			return fileExists(path, TEXT, false) ? stripBom(getTextFromFile(path)) : null;
-		}
+    if (spriteJson != null)
+    {
+      changedAtlasJson = true;
+      spriteJson = File.getContent(spriteJson);
+    }
 
-		// Allow callers to pass already-loaded JSON text (or a path to a file).
-		inline function resolveJson(value:Dynamic):String {
-			if (value == null) return null;
-			if (Std.isOfType(value, String)) {
-				var str:String = cast value;
-				// Treat as a filesystem path if it looks like one; otherwise assume raw JSON.
-				if (str.length < 4096 && (str.indexOf('{') < 0 || #if sys FileSystem.exists(str) #else false #end))
-					return stripBom(File.getContent(str));
-				return stripBom(str);
-			}
-			return stripBom(Std.string(value));
-		}
+    if (animationJson != null)
+    {
+      changedAnimJson = true;
+      animationJson = File.getContent(animationJson);
+    }
 
-		if (animationJson != null)
-			animationContent = resolveJson(animationJson);
+    // is folder or image path
+    if (Std.isOfType(folderOrImg, String))
+    {
+      var originalPath:String = folderOrImg;
+      for (i in 0...10)
+      {
+        var st:String = '$i';
+        if (i == 0) st = '';
 
-		if (Std.isOfType(folderOrImg, String)) {
-			var folder:String = cast folderOrImg;
-			cacheKey = (Mods.currentModDirectory.length > 1) ? '${Mods.currentModDirectory}/images/$folder' : 'images/$folder';
+        if (!changedAtlasJson)
+        {
+          if (fileExists('images/$originalPath/spritemap$st.json', TEXT, false))
+          {
+            spriteJson = getTextFromFile('images/$originalPath/spritemap$st.json');
+            if (spriteJson != null)
+            {
+              // trace('found Sprite Json');
+              changedImage = true;
+              changedAtlasJson = true;
+              folderOrImg = image('$originalPath/spritemap$st');
+              break;
+            }
+          }
+        } else if (fileExists('images/$originalPath/spritemap$st.png', IMAGE))
+        {
+          // trace('found Sprite PNG');
+          changedImage = true;
+          folderOrImg = image('$originalPath/spritemap$st');
+          break;
+        }
+      }
 
-			if (animationContent == null)
-				animationContent = optionalText('$cacheKey/Animation.json');
+      if (!changedImage)
+      {
+        // trace('Changing folderOrImg to FlxGraphic');
+        changedImage = true;
+        folderOrImg = image(originalPath);
+      }
 
-			if (animationContent == null) {
-				trace('Paths.loadAnimateAtlas: no Animation.json under "$cacheKey".');
-				return;
-			}
-
-			// Optional, newer exports only
-			var metadataContent:String = optionalText('$cacheKey/metadata.json');
-
-			if (spriteJson != null) {
-				spritemaps.push({source: image(folder), json: resolveJson(spriteJson)});
-			} else {
-				for (i in 0...10) {
-					var st:String = (i == 0) ? '' : '$i';
-					var json:String = optionalText('$cacheKey/spritemap$st.json');
-					if (json == null) continue;
-					var graphic = image('$folder/spritemap$st');
-					if (graphic == null) {
-						trace('Paths.loadAnimateAtlas: spritemap$st.json found but image is missing for "$cacheKey".');
-						continue;
-					}
-					spritemaps.push({source: graphic, json: json});
-				}
-				if (spritemaps.length == 0) {
-					trace('Paths.loadAnimateAtlas: no spritemap*.json found under "$cacheKey".');
-					return;
-				}
-				
-				spr.frames = animate.FlxAnimateFrames.fromAnimate(animationContent, spritemaps, metadataContent, cacheKey, unique, settings);
-			}
-		} 
-		else 
-		{
-			// folderOrImg is a FlxGraphic/BitmapData – caller is supplying inputs directly.
-			spritemaps.push({source: folderOrImg, json: resolveJson(spriteJson)});
-			spr.frames = animate.FlxAnimateFrames.fromAnimate(animationContent, spritemaps, null, null, unique, settings);
-		}
-	}
-
-	/**
-	 * Evicts a cached Animate atlas so the next `loadAnimateAtlas` re-parses it
-	 * from scratch (e.g. after changing a load-time setting like `swfMode`).
-	 *
-	 * IMPORTANT: this destroys the cached `FlxAnimateFrames` and its graphics, so
-	 * every live `FlxAnimate` still pointing at this atlas must be reloaded right
-	 * after — otherwise drawing a dangling reference throws "sprite was destroyed".
-	 */
-	public static function clearAnimateAtlasCache(folderOrImg:String):Void {
-		if (folderOrImg == null) return;
-		var key:String = 'images/$folderOrImg';
-		@:privateAccess {
-			var cached = animate.FlxAnimateFrames._cachedAtlases.get(key);
-			if (cached != null) {
-				animate.FlxAnimateFrames._cachedAtlases.remove(key);
-				cached.destroy();
-			}
-		}
-	}
-	#end
+      if (!changedAnimJson)
+      {
+        // trace('found Animation Json');
+        changedAnimJson = true;
+        animationJson = getTextFromFile('images/$originalPath/Animation.json');
+      }
+    }
+    spr.loadAtlasEx(folderOrImg, spriteJson, animationJson);
+  }
+  #end
 }
