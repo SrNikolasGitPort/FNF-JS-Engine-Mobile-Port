@@ -15,7 +15,7 @@ class MainMenuState extends MusicBeatState
 {
   public static final gitCommit:String = HaxeCommit.getGitCommitHash();
 
-  public static var psychEngineJSVersion:String = '1.52.0'; // This is also used for Discord RPC
+  public static var psychEngineJSVersion:String = '1.51.1'; // This is also used for Discord RPC
   public static var psychEngineVersion:String = '0.6.3'; // This is also used for Discord RPC
   public static var curSelected:Int = 0;
 
@@ -54,6 +54,9 @@ class MainMenuState extends MusicBeatState
 
   override function create()
   {
+    #if mobile
+    mobilePadMode = MAIN;
+    #end
     MusicBeatState.windowNameSuffix = " - Main Menu";
     Paths.clearStoredMemory();
     Paths.clearUnusedMemory();
@@ -363,8 +366,8 @@ class MainMenuState extends MusicBeatState
           });
         }
       }
-      #if (desktop) 
-	  else if (FlxG.keys.anyJustPressed(debugKeys))
+      #if (desktop || mobile) 
+	  else if (FlxG.keys.anyJustPressed(debugKeys) || mobileJustPressed(X))
       {
         FlxG.switchState(MasterEditorMenu.new);
       }
