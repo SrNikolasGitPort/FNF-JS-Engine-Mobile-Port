@@ -17,6 +17,15 @@ import haxe.Exception;
 class HScript
 {
 	public static var parser:Parser = new Parser();
+
+	static final COMMON_CLASSES:Array<String> = [
+		'Math', 'Std', 'Type', 'Reflect', 'Lambda', 'DateTools', 'haxe.Json', 'sys.io.File', 'sys.FileSystem',
+		'flixel.util.FlxColor', 'flixel.math.FlxMath', 'flixel.math.FlxPoint', 'flixel.math.FlxRect', 'flixel.text.FlxText',
+		'flixel.group.FlxGroup', 'flixel.group.FlxSpriteGroup', 'flixel.FlxObject', 'flixel.FlxBasic', 'flixel.sound.FlxSound',
+		'flixel.util.FlxSort', 'flixel.util.FlxSpriteUtil', 'flixel.util.FlxAxes', 'flixel.addons.effects.FlxTrail',
+		'flixel.addons.display.FlxBackdrop', 'Note', 'StrumNote', 'NoteSplash', 'Song', 'MusicBeatState', 'BGSprite',
+		'psychlua.ModchartSprite', 'psychlua.LuaUtils'
+	];
 	public var interp:Interp;
 	var _parsedCache:Map<String, Expr> = new Map();
 
@@ -63,6 +72,36 @@ class HScript
 		#end
 		interp.variables.set('ShaderFilter', openfl.filters.ShaderFilter);
 		interp.variables.set('StringTools', StringTools);
+
+		// Classes scripts expect to find without calling addHaxeLibrary (same set as newer Psych-based engines).
+		// Only the ones that exist in this build are added, and nothing already set above is replaced.
+		for (path in COMMON_CLASSES)
+		{
+			final name = path.substr(path.lastIndexOf('.') + 1);
+			if (!interp.variables.exists(name))
+			{
+				final cls = Type.resolveClass(path);
+				if (cls != null)
+					interp.variables.set(name, cls);
+			}
+		}
+
+		#if SHADERS_ALLOWED
+		// Haxe scripts: `var sh = makeShader('myShader'); sprite.shader = sh;` (reads mods/<mod>/shaders/myShader.frag and/or .vert)
+		interp.variables.set('ShaderLoader', shaders.ShaderLoader);
+		interp.variables.set('ErrorHandledRuntimeShader', shaders.ErrorHandledShader.ErrorHandledRuntimeShader);
+		interp.variables.set('makeShader', function(name:String):Dynamic
+		{
+			if (!ClientPrefs.shaders) return null;
+			final src = shaders.ShaderLoader.load(name);
+			if (src == null)
+			{
+				psychlua.LuaUtils.luaTrace(parentLua.lua, 'makeShader | shader "$name" not found (.frag / .vert)', true, false, FlxColor.RED);
+				return null;
+			}
+			return new shaders.ErrorHandledShader.ErrorHandledRuntimeShader(name, src[0], src[1]);
+		});
+		#end
 
 		interp.variables.set('setVar', function(name:String, value:Dynamic)
 		{
@@ -114,7 +153,12 @@ class HScript
 				if(libPackage.length > 0)
 					str = libPackage + '.';
 
-				interp.variables.set(libName, Type.resolveClass(str + libName));
+				{
+					final cls:Dynamic = Type.resolveClass(str + libName);
+					interp.variables.set(libName, cls != null ? cls : Type.resolveEnum(str + libName));
+					if (interp.variables.get(libName) == null)
+						LuaUtils.luaTrace(parentLua.lua, 'addHaxeLibrary: class "' + str + libName + '" was not found in this build', false, false, FlxColor.YELLOW);
+				}
 			}
 			catch (e:Dynamic) {
 				FunkinLua.lastCalledScript = parent;
@@ -174,6 +218,7 @@ class HScript
 	{
 		#if LUA_ALLOWED
 		funk.addLocalCallback("runHaxeCode", function(codeToRun:String, ?varsToBring:Any = null, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			trace('runHaxeCode added');
 			var retVal:Dynamic = null;
 			final types:Array<Dynamic> = [Bool, Int, Float, String, Array];
 			#if HSCRIPT_ALLOWED
@@ -195,8 +240,6 @@ class HScript
 			#else
 			LuaUtils.luaTrace(funk.lua, "runHaxeCode: HScript isn't supported on this platform!", false, false, FlxColor.RED);
 			#end
-
-			trace('runHaxeCode added');
 
 			if(retVal != null && !LuaUtils.isOfTypes(retVal, types)) retVal = null;
 			return retVal;
@@ -225,7 +268,12 @@ class HScript
 				if(libPackage.length > 0)
 					str = libPackage + '.';
 
-				funk.hscript.variables.set(libName, Type.resolveClass(str + libName));
+				{
+					final cls:Dynamic = Type.resolveClass(str + libName);
+					funk.hscript.variables.set(libName, cls != null ? cls : Type.resolveEnum(str + libName));
+					if (funk.hscript.variables.get(libName) == null)
+						LuaUtils.luaTrace(funk.lua, 'addHaxeLibrary: class "' + str + libName + '" was not found in this build', false, false, FlxColor.YELLOW);
+				}
 			}
 			catch (e:Dynamic) {
 				LuaUtils.luaTrace(funk.lua, funk.scriptName + ":" + funk.lastCalledFunction + " - " + e, false, false, FlxColor.RED);

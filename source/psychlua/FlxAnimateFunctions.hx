@@ -6,7 +6,7 @@ import openfl.utils.Assets;
 import psychlua.FunkinLua.State;
 #end
 
-#if (LUA_ALLOWED && flixel-animate)
+#if (LUA_ALLOWED && flxanimate)
 class FlxAnimateFunctions
 {
 	public static function implement(funk:FunkinLua)
