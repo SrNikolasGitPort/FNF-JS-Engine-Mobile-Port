@@ -14,35 +14,38 @@ class Tank extends BaseStage
 
 	override function create()
 	{
-		add(new BGSprite('tankSky', -400, -400, 0, 0));
+		var sky:BGSprite = new BGSprite('tankSky', -400, -400, 0, 0);
+		add(sky);
 
 		if(!ClientPrefs.lowQuality)
 		{
-			final clouds:BGSprite = new BGSprite('tankClouds', FlxG.random.int(-700, -100), FlxG.random.int(-20, 20), 0.1, 0.1);
+			var clouds:BGSprite = new BGSprite('tankClouds', FlxG.random.int(-700, -100), FlxG.random.int(-20, 20), 0.1, 0.1);
 			clouds.active = true;
 			clouds.velocity.x = FlxG.random.float(5, 15);
 			add(clouds);
 
-			final mountains:BGSprite = new BGSprite('tankMountains', -300, -20, 0.2, 0.2);
+			var mountains:BGSprite = new BGSprite('tankMountains', -300, -20, 0.2, 0.2);
 			mountains.setGraphicSize(Std.int(1.2 * mountains.width));
 			mountains.updateHitbox();
 			add(mountains);
 
-			final buildings:BGSprite = new BGSprite('tankBuildings', -200, 0, 0.3, 0.3);
+			var buildings:BGSprite = new BGSprite('tankBuildings', -200, 0, 0.3, 0.3);
 			buildings.setGraphicSize(Std.int(1.1 * buildings.width));
 			buildings.updateHitbox();
 			add(buildings);
 		}
 
-		final ruins:BGSprite = new BGSprite('tankRuins',-200,0,.35,.35);
+		var ruins:BGSprite = new BGSprite('tankRuins',-200,0,.35,.35);
 		ruins.setGraphicSize(Std.int(1.1 * ruins.width));
 		ruins.updateHitbox();
 		add(ruins);
 
 		if(!ClientPrefs.lowQuality)
 		{
-			add(new BGSprite('smokeLeft', -200, -100, 0.4, 0.4, ['SmokeBlurLeft'], true));
-			add(new BGSprite('smokeRight', 1100, -100, 0.4, 0.4, ['SmokeRight'], true));
+			var smokeLeft:BGSprite = new BGSprite('smokeLeft', -200, -100, 0.4, 0.4, ['SmokeBlurLeft'], true);
+			add(smokeLeft);
+			var smokeRight:BGSprite = new BGSprite('smokeRight', 1100, -100, 0.4, 0.4, ['SmokeRight'], true);
+			add(smokeRight);
 
 			tankWatchtower = new BGSprite('tankWatchtower', 100, 50, 0.5, 0.5, ['watchtower gradient color']);
 			add(tankWatchtower);
@@ -54,7 +57,7 @@ class Tank extends BaseStage
 		tankmanRun = new FlxTypedGroup<TankmenBG>();
 		add(tankmanRun);
 
-		final ground:BGSprite = new BGSprite('tankGround', -420, -150);
+		var ground:BGSprite = new BGSprite('tankGround', -420, -150);
 		ground.setGraphicSize(Std.int(1.15 * ground.width));
 		ground.updateHitbox();
 		add(ground);
@@ -92,10 +95,10 @@ class Tank extends BaseStage
 		{
 			for (daGf in gfGroup)
 			{
-				final gf:Character = cast daGf;
+				var gf:Character = cast daGf;
 				if(gf.curCharacter == 'pico-speaker')
 				{
-					final firstTank:TankmenBG = new TankmenBG(20, 500, true);
+					var firstTank:TankmenBG = new TankmenBG(20, 500, true);
 					firstTank.resetShit(20, 1500, true);
 					firstTank.strumTime = 10;
 					firstTank.visible = false;
@@ -104,7 +107,7 @@ class Tank extends BaseStage
 					for (i in 0...TankmenBG.animationNotes.length)
 					{
 						if(FlxG.random.bool(16)) {
-							final tankBih = tankmanRun.recycle(TankmenBG);
+							var tankBih = tankmanRun.recycle(TankmenBG);
 							tankBih.strumTime = TankmenBG.animationNotes[i][0];
 							tankBih.resetShit(500, 200 + FlxG.random.int(50, 100), TankmenBG.animationNotes[i][1] < 2);
 							tankmanRun.add(tankBih);
@@ -129,8 +132,8 @@ class Tank extends BaseStage
 
 	// Cutscenes
 	var cutsceneHandler:CutsceneHandler;
-	var tankman:PsychFlxAnimate;
-	var pico:PsychFlxAnimate;
+	var tankman:FlxAnimate;
+	var pico:FlxAnimate;
 	var boyfriendCutscene:FlxSprite;
 	var audioPlaying:FlxSound;
 	function prepareCutscene()
@@ -141,7 +144,8 @@ class Tank extends BaseStage
 		camHUD.visible = false;
 		//inCutscene = true; //this would stop the camera movement, oops
 
-		tankman = new PsychFlxAnimate(dad.x + 419, dad.y + 225);
+		tankman = new FlxAnimate(dad.x + 419, dad.y + 225);
+		tankman.showPivot = false;
 		Paths.loadAnimateAtlas(tankman, 'cutscenes/tankman');
 		tankman.antialiasing = ClientPrefs.globalAntialiasing;
 		addBehindDad(tankman);
@@ -151,7 +155,7 @@ class Tank extends BaseStage
 		{
 			var timeForStuff:Float = Conductor.crochet / 1000 * 4.5;
 			FlxG.sound.music.fadeOut(timeForStuff);
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9}, timeForStuff, {ease: FlxEase.quadInOut});
+			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, timeForStuff, {ease: FlxEase.quadInOut});
 			startCountdown();
 
 			dadGroup.alpha = 1;
@@ -159,18 +163,6 @@ class Tank extends BaseStage
 			boyfriend.animation.finishCallback = null;
 			gf.animation.finishCallback = null;
 			gf.dance();
-			game.moveCameraSection();
-
-			if (pico != null) {
-				remove(pico);
-				pico.destroy();
-				pico = null;
-			}
-			if (boyfriendCutscene != null) {
-				remove(boyfriendCutscene);
-				boyfriendCutscene.destroy();
-				boyfriendCutscene = null;
-			}
 		};
 
 		cutsceneHandler.skipCallback = function()
@@ -193,7 +185,7 @@ class Tank extends BaseStage
 			FlxTween.cancelTweensOf(camFollow);
 			game.moveCameraSection();
 			FlxG.camera.scroll.set(camFollow.x - FlxG.width/2, camFollow.y - FlxG.height/2);
-			defaultCamZoom = 0.9;
+			FlxG.camera.zoom = defaultCamZoom;
 			startCountdown();
 		};
 		camFollow.set(dad.x + 280, dad.y + 170);
@@ -216,7 +208,7 @@ class Tank extends BaseStage
 		tankman.anim.addBySymbol('wellWell', 'TANK TALK 1 P1', 24, false);
 		tankman.anim.addBySymbol('killYou', 'TANK TALK 1 P2', 24, false);
 		tankman.anim.play('wellWell', true);
-		defaultCamZoom *= 1.2;
+		FlxG.camera.zoom *= 1.2;
 
 		// Well well well, what do we got here?
 		cutsceneHandler.timer(0.1, function()
@@ -270,9 +262,9 @@ class Tank extends BaseStage
 		{
 			tightBars.play(true);
 			audioPlaying = tightBars;
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2}, 4, {ease: FlxEase.quadInOut});
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2 * 1.2}, 0.5, {ease: FlxEase.quadInOut, startDelay: 4});
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2}, 1, {ease: FlxEase.quadInOut, startDelay: 4.5});
+			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom * 1.2}, 4, {ease: FlxEase.quadInOut});
+			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom * 1.2 * 1.2}, 0.5, {ease: FlxEase.quadInOut, startDelay: 4});
+			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom * 1.2}, 1, {ease: FlxEase.quadInOut, startDelay: 4.5});
 		};
 
 		cutsceneHandler.timer(4, function()
@@ -293,14 +285,15 @@ class Tank extends BaseStage
 		gfGroup.alpha = 0.00001;
 		boyfriendGroup.alpha = 0.00001;
 		camFollow.set(dad.x + 400, dad.y + 170);
-		FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2}, 1, {ease: FlxEase.quadInOut});
+		FlxTween.tween(FlxG.camera, {zoom: 0.9 * 1.2}, 1, {ease: FlxEase.quadInOut});
 		foregroundSprites.forEach(function(spr:BGSprite)
 		{
 			spr.y += 100;
 		});
 		Paths.sound('stressCutscene');
 
-		pico = new PsychFlxAnimate(gf.x + 150, gf.y + 450);
+		pico = new FlxAnimate(gf.x + 150, gf.y + 450);
+		pico.showPivot = false;
 		Paths.loadAnimateAtlas(pico, 'cutscenes/picoAppears');
 		pico.antialiasing = ClientPrefs.globalAntialiasing;
 		pico.anim.addBySymbol('dance', 'GF Dancing at Gunpoint', 24, true);
@@ -311,44 +304,32 @@ class Tank extends BaseStage
 		addBehindGF(pico);
 		cutsceneHandler.push(pico);
 
-		// Held in a var so the signal can find the same function again to remove it.
-		var picoStressCycle:Dynamic = null;
-		picoStressCycle = function(_:String):Void {
-			// flixel-animate exposes the currently playing animation name via `anim.name` (the value
-			// last passed to `play()`).
-			final playing:String = pico.anim.name;
-			if (playing == 'dieBitch') {
-				pico.anim.play('picoAppears', true);
-				boyfriendGroup.alpha = 1;
-				boyfriendCutscene.visible = false;
-				boyfriend.playAnim('bfCatch', true);
-				boyfriend.animation.finishCallback = function(name:String):Void {
-					if (name != 'idle') {
-						boyfriend.playAnim('idle', true);
-						boyfriend.animation.curAnim.finish(); // Instantly goes to last frame
-					}
-				};
-			} else if (playing == 'picoAppears') {
-				pico.anim.play('picoEnd', true);
-			} else if (playing == 'picoEnd') {
-				gfGroup.alpha = 1;
-				pico.visible = false;
-				if (pico.anim.onFinish.has(picoStressCycle)) { // for safety
-					pico.anim.onFinish.remove(picoStressCycle);
-				}
-				if (pico != null) {
-					remove(pico);
-					pico.destroy();
-					pico = null;
-				}
-				if (boyfriendCutscene != null) {
-					remove(boyfriendCutscene);
-					boyfriendCutscene.destroy();
-					boyfriendCutscene = null;
-				}
+		// prepare pico animation cycle
+		function picoStressCycle() {
+			switch (pico.anim.curInstance.symbol.name) {
+				case "dieBitch", "GF Time to Die sequence":
+					pico.anim.play('picoAppears', true);
+					boyfriendGroup.alpha = 1;
+					boyfriendCutscene.visible = false;
+					boyfriend.playAnim('bfCatch', true);
+					boyfriend.animation.finishCallback = function(name:String)
+					{
+						if(name != 'idle')
+						{
+							boyfriend.playAnim('idle', true);
+							boyfriend.animation.curAnim.finish(); //Instantly goes to last frame
+						}
+					};
+				case "picoAppears", "Pico Saves them sequence":
+					pico.anim.play('picoEnd', true);
+				case "picoEnd", "Pico Dual Wield on Speaker idle":
+					gfGroup.alpha = 1;
+					pico.visible = false;
+					if (pico.anim.onComplete.has(picoStressCycle)) // for safety
+						pico.anim.onComplete.remove(picoStressCycle);
 			}
-		};
-		pico.anim.onFinish.add(picoStressCycle);
+		}
+		pico.anim.onComplete.add(picoStressCycle);
 
 		boyfriendCutscene = new FlxSprite(boyfriend.x + 5, boyfriend.y + 20);
 		boyfriendCutscene.antialiasing = ClientPrefs.globalAntialiasing;
@@ -359,7 +340,7 @@ class Tank extends BaseStage
 		addBehindBF(boyfriendCutscene);
 		cutsceneHandler.push(boyfriendCutscene);
 
-		final cutsceneSnd:FlxSound = new FlxSound().loadEmbedded(Paths.sound('stressCutscene'));
+		var cutsceneSnd:FlxSound = new FlxSound().loadEmbedded(Paths.sound('stressCutscene'));
 		FlxG.sound.list.add(cutsceneSnd);
 
 		tankman.anim.addBySymbol('godEffingDamnIt', 'TANK TALK 3 P1 UNCUT', 24, false);
@@ -375,7 +356,7 @@ class Tank extends BaseStage
 		cutsceneHandler.timer(15.2, function()
 		{
 			FlxTween.tween(camFollow, {x: 650, y: 300}, 1, {ease: FlxEase.sineOut});
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2 * 1.2}, 2.25, {ease: FlxEase.quadInOut});
+			FlxTween.tween(FlxG.camera, {zoom: 0.9 * 1.2 * 1.2}, 2.25, {ease: FlxEase.quadInOut});
 			pico.anim.play('dieBitch', true);
 		});
 
@@ -409,7 +390,7 @@ class Tank extends BaseStage
 			camFollow.set(boyfriend.x + 280, boyfriend.y + 200);
 			FlxG.camera.snapToTarget();
 			game.cameraSpeed = 12;
-			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.9 * 1.2 * 1.2}, 0.25, {ease: FlxEase.elasticOut});
+			FlxTween.tween(FlxG.camera, {zoom: 0.9 * 1.2 * 1.2}, 0.25, {ease: FlxEase.elasticOut});
 		});
 
 		cutsceneHandler.timer(32.2, function()
@@ -421,9 +402,9 @@ class Tank extends BaseStage
 	function zoomBack()
 	{
 		var calledTimes:Int = 0;
-		camFollowPos.setPosition(630, 425);
+		camFollow.set(630, 425);
 		FlxG.camera.snapToTarget();
-		defaultCamZoom = 0.8;
+		FlxG.camera.zoom = 0.8;
 		game.cameraSpeed = 1;
 
 		calledTimes++;
