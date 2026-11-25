@@ -19,6 +19,9 @@ class CreditsState extends MusicBeatState
 
 	override function create()
 	{
+#if mobile
+mobilePadMode = LIST;
+#end
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 
@@ -42,6 +45,9 @@ class CreditsState extends MusicBeatState
 		#end
 
 		var pisspoop:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
+			['Mobile Port'],
+			['Sr Naiko',			'srnaiko',				'Main Porter (Used a little AI for Port programming, Don\'t judge me for this, but it\'s much easier)',								'https://youtube.com/@srnaikoxz?si=h4QXqO6uteloWN-m',			'1F3FFF'],
+			[''],
 			['JS Engine People'],
 			['Jordan Santiago',			'jor',				'Coded everything into JS Engine',								'https://twitter.com/JordansTweetsYT',			'FF9300'],
 			['Stinko',			'stinkern',				'Coder, a very stupid one..',								'https://stinkernn.carrd.co/',			'555555'],
@@ -50,8 +56,7 @@ class CreditsState extends MusicBeatState
 			['Special Thanks'],
 			['Denpa Engine',			'denpeak',				'The crossfade code used for this engine\n(Currently not implemented yet!)',								'https://github.com/UmbratheUmbreon/PublicDenpaEngine',			'FF9300'],
 			['HRK. EXEX',			'hrk',				'Created the Old Video Rendering Mode for FNF & the Note Skipping idea,\nalong with the Rating Popup recycling idea thing',								'https://www.youtube.com/@HRK_EXEX/featured',			'01F8FF'],
-			//['cabfile',			'cabfile',				'Created the new Video Rendering Mode for FNF',								'https://github.com/cabfile',			'DDDDDD'], 
-			['Buateds',			'buated',				'Came up with the initial idea of Rendering Mode.',								'https://www.youtube.com/@buateds/featured',			'8E4016'],
+			['cabfile',			'cabfile',				'Created the new Video Rendering Mode for FNF',								'https://github.com/cabfile',			'DDDDDD'],
 			['SomeGuyWhoLovesCoding',			'sgwlc',				'Rewrote the chart loading system and ported the new Rendering Mode to source',								'https://www.youtube.com/channel/UCMSusVA3DY-4EtiGP4zKAJA',			'FFBD40'],
 			['Betopia', 'nothing', 'Freeplay Search bar creator', 'https://www.youtube.com/channel/UCfjyz9xRhZiRbLMteQloVeg', 'FFFFFF'],
 			['CDEV Engine', 'cdev', 'Update Screen Creator', 'https://github.com/Core5570RYT/FNF-CDEV-Engine', '00427B'],
