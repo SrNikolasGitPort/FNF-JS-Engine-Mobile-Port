@@ -76,7 +76,7 @@ class Main extends Sprite
     super();
     instance = this;
     #if mobile
-    // must come first: moves the working directory to the game folder on the phone (see StorageUtil)
+    // must come first, it moves the working directory to the game folder
     StorageUtil.init();
     #if ios mobile.backend.IosStubs.init(); #end
     mobile.backend.AndroidLibcShims.init();
@@ -114,7 +114,7 @@ class Main extends Sprite
     ClientPrefs.loadDefaultStuff();
     #if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
-    // on phones the first state copies the game files out of the APK (first launch only), then runs InitState
+    // first launch on phones copies the files out of the APK, then goes to InitState
     #if mobile
     final entryState:Class<FlxState> = mobile.states.MobileInitState;
     #else

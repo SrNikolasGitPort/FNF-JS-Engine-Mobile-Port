@@ -8,13 +8,11 @@ import flixel.util.FlxColor;
 import mobile.backend.AssetExtractor;
 import mobile.backend.StorageUtil;
 
-/**
- * First state on phones. Copies the game files out of the APK when needed (first launch / new build),
- * shows progress, then hands over to the normal `InitState`.
- *
- * It only uses code-drawn graphics and flixel's built-in font, since the assets it is preparing
- * are not available as files yet.
- */
+// First state on phones. Copies the game files out of the APK when needed (first launch / new build),
+// shows progress, then hands over to the normal InitState.
+//
+// It only uses code-drawn graphics and flixel's built-in font, since the assets it is preparing
+// are not available as files yet.
 class MobileInitState extends FlxState
 {
 	var extractor:AssetExtractor;

@@ -80,8 +80,7 @@ class OptionsState extends MusicBeatState
 #if mobile
 mobilePadMode = RESETTABLE;
 #end
-    // coming from the main menu nothing big is loaded (that menu already cleaned up): skipping the clean-up is what
-    // made Options open about a second faster. From a song it still frees the song's textures.
+    // from the main menu there is nothing big to free, skip the cleanup (Options opens faster)
     #if mobile
     if (onPlayState)
     #end
@@ -149,8 +148,7 @@ mobilePadMode = RESETTABLE;
     super.create();
   }
 
-  // the option list lives on subCamera, which is drawn ABOVE the camera the sub menus use: without this the
-  // Options entries show through the sub menu (very visible in Mobile Options)
+  // subCamera is drawn above the sub menus' camera, hide it while one is open
   override function openSubState(SubState:flixel.FlxSubState)
   {
     if (subCamera != null)

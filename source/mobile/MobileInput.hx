@@ -5,10 +5,8 @@ import flixel.input.FlxInput;
 import flixel.input.IFlxInputManager;
 import mobile.objects.TouchButton;
 
-/**
- * Every virtual button the touch layer can report.
- * The first block is the D-pad / face buttons used in menus, the second block is gameplay.
- */
+// Every virtual button the touch layer can report.
+// The first block is the D-pad / face buttons used in menus, the second block is gameplay.
 enum abstract MobileButtonID(Int) from Int to Int
 {
 	var UP = 0;
@@ -30,17 +28,15 @@ enum abstract MobileButtonID(Int) from Int to Int
 	var TOTAL = 16;
 }
 
-/**
- * Turns raw touches into one `FlxInput` per virtual button.
- *
- * It is registered in `FlxG.inputs`, so it is polled right before the state updates.
- * That keeps `justPressed` frame-accurate (no extra latency for rhythm input) and lets
- * `Controls` read the buttons like any other input device.
- *
- * Touches are checked against every registered `TouchButton`, so a finger that slides from one
- * hitbox lane to the next releases the old lane and presses the new one, and several fingers
- * can hold several lanes at the same time.
- */
+// Turns raw touches into one FlxInput per virtual button.
+//
+// It is registered in FlxG.inputs, so it is polled right before the state updates.
+// That keeps justPressed frame-accurate (no extra latency for rhythm input) and lets
+// Controls read the buttons like any other input device.
+//
+// Touches are checked against every registered TouchButton, so a finger that slides from one
+// hitbox lane to the next releases the old lane and presses the new one, and several fingers
+// can hold several lanes at the same time.
 class MobileInput implements IFlxInputManager
 {
 	public static var instance(default, null):MobileInput;
@@ -64,21 +60,16 @@ class MobileInput implements IFlxInputManager
 			return;
 		instance = new MobileInput();
 		FlxG.inputs.add(instance);
-		// the game runs with autoPause off, so FlxG.inputs never hears about the app being paused: without this a
-		// lane (or a sticky Ctrl) stays down after Home / a phone call
+		// autoPause is off, so a held lane would stay down after the app goes to the background
 		FlxG.signals.focusLost.add(releaseAll);
 
-		// ORDER MATTERS (this is input latency). `FlxG.inputs` updates its managers in list order, and the Controls
-		// action manager takes its snapshot of every button during its own update. When this manager ran after it,
-		// the lanes were seen one frame late by everything that reads `Controls` (the whole game). Right after the
-		// touch manager is the earliest possible spot: the touches are fresh and nobody has read the buttons yet.
+		// has to run right after the touch manager, otherwise Controls sees the buttons a frame late
 		final list = FlxG.inputs.list;
 		list.remove(instance);
 		final at = list.indexOf(FlxG.touches);
 		list.insert(at >= 0 ? at + 1 : 0, instance);
 
-		// A tap that starts and ends between two frames leaves a touch that is only "just released", which would
-		// be a dropped note. Remember which touches began since the last frame so that tap still counts once.
+		// remember touches that began since the last frame, so a very fast tap is not dropped
 		FlxG.stage.addEventListener(openfl.events.TouchEvent.TOUCH_BEGIN, onTouchBegin);
 	}
 

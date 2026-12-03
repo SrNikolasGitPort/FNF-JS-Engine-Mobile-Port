@@ -730,7 +730,7 @@ class PlayState extends MusicBeatState
 			startCharacterLua(gf.curCharacter);
 		}
 
-		// same loader as the original engine: the threshold is a number (it used to stay a String, which broke the name comparison)
+		// same loader as the original engine
 		ratingStuff = play.RatingQuotes.loadLegacy();
 
 		if (!ClientPrefs.charsAndBG)
@@ -4812,7 +4812,7 @@ class PlayState extends MusicBeatState
 				for (i in 0...pressArray.length)
 				{
 					if(pressArray[i] && strumsBlocked[i] != true)
-						keyPressed(i); // controller / touch: straight to the key logic (onKeyPress ignores events in controller mode)
+						keyPressed(i); // controller / touch
 				}
 			}
 		}
@@ -5927,7 +5927,7 @@ class PlayState extends MusicBeatState
 				return true;
 			}
 		}
-		// a Haxe script with the same name (stages/foo.hx, custom_events/bar.hx...) is used when there is no .lua
+		// .hx script with the same name is used when there is no .lua
 		if (luaFile.endsWith('.lua'))
 			return startLuasOnFolder(luaFile.substr(0, luaFile.length - 4) + '.hx');
 		#elseif sys

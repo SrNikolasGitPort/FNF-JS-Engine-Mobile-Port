@@ -211,11 +211,9 @@ class Paths
 
   static var lastCollect:Float = -100;
 
-  /**
-   * A full collection + compaction takes about half a second on a phone, and the menus call clearStoredMemory() and
-   * clearUnusedMemory() one right after the other (Options took ~1 s to open because of that). A second collection
-   * within a short time frees almost nothing, so it is skipped.
-   */
+  // A full collection + compaction takes about half a second on a phone, and the menus call clearStoredMemory() and
+  // clearUnusedMemory() one right after the other (Options took ~1 s to open because of that). A second collection
+  // within a short time frees almost nothing, so it is skipped.
   static function collectGarbage():Void
   {
     final now = haxe.Timer.stamp();
@@ -861,8 +859,7 @@ class Paths
   // Loads mods.
   inline static public function mods(key:String = '')
   {
-    // Android: Lime/SDL open a RELATIVE path inside the APK's assets, so files that only exist in the
-    // mods folder (images, music, fonts, videos) would never be found. An absolute path goes to the real file.
+    // lime opens relative paths inside the APK, so mod files need the absolute path
     #if (android || ios)
     return mobile.backend.StorageUtil.directory + 'mods/' + key;
     #else

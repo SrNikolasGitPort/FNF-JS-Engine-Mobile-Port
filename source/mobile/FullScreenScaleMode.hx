@@ -3,13 +3,11 @@ package mobile;
 import flixel.FlxCamera;
 import flixel.system.scaleModes.RatioScaleMode;
 
-/**
- * "Full Screen": the normal 16:9 picture (same layout, same HUD, nothing zoomed or stretched) without black bars.
- *
- * The game keeps its 1280x720 coordinates, so the HUD, strums and menus sit exactly where they do in Ratio mode.
- * What changes is that the world camera of a song (`extend`) and a copy of each menu background (`BarBackdrop`)
- * are drawn over the area where the black bars would be.
- */
+// "Full Screen": the normal 16:9 picture (same layout, same HUD, nothing zoomed or stretched) without black bars.
+//
+// The game keeps its 1280x720 coordinates, so the HUD, strums and menus sit exactly where they do in Ratio mode.
+// What changes is that the world camera of a song (extend) and a copy of each menu background (BarBackdrop)
+// are drawn over the area where the black bars would be.
 @:access(flixel.FlxCamera)
 class FullScreenScaleMode extends RatioScaleMode
 {
@@ -97,13 +95,11 @@ class FullScreenScaleMode extends RatioScaleMode
 			keep.push(cam);
 	}
 
-	/**
-	 * No invisible border: every camera crops what it draws to its 1280x720 rectangle, which is what cut
-	 * notes, icons and menu art at the edge of the picture. Before each draw the crop is widened by the
-	 * side padding on every side (positions and sizes are untouched), so whatever is drawn near the edge
-	 * simply continues into the area where the black bars would be.
-	 * It is set from the camera size each time (not added to), so it is safe to repeat and to undo (pad 0).
-	 */
+	// No invisible border: every camera crops what it draws to its 1280x720 rectangle, which is what cut
+	// notes, icons and menu art at the edge of the picture. Before each draw the crop is widened by the
+	// side padding on every side (positions and sizes are untouched), so whatever is drawn near the edge
+	// simply continues into the area where the black bars would be.
+	// It is set from the camera size each time (not added to), so it is safe to repeat and to undo (pad 0).
 	static function unclipAll():Void
 	{
 		for (cam in FlxG.cameras.list)

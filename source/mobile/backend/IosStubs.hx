@@ -1,10 +1,8 @@
 package mobile.backend;
 
-/**
- * hxvlc's iOS libvlc contains an OpenGL ES video view that calls the EGL functions, which iOS does not have
- * (it uses EAGL). The code is never used by the game, but the linker still wants the symbols, so provide
- * empty ones. Without this the iOS link fails with "Undefined symbols ... _eglGetDisplay ...".
- */
+// hxvlc's iOS libvlc contains an OpenGL ES video view that calls the EGL functions, which iOS does not have
+// (it uses EAGL). The code is never used by the game, but the linker still wants the symbols, so provide
+// empty ones. Without this the iOS link fails with "Undefined symbols ... _eglGetDisplay ...".
 #if ios
 @:keep
 @:cppFileCode('

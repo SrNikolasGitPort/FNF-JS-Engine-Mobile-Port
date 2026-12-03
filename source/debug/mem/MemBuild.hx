@@ -6,10 +6,8 @@ import haxe.macro.Expr;
 
 class MemBuild
 {
-	/**
-	 * Adds `@:buildXml` with the ABSOLUTE path of build.xml. The old relative path (../../../../source/...) only
-	 * matched the Android/desktop output folders and broke the iOS build, whose C++ build runs deeper.
-	 */
+	// Adds @:buildXml with the ABSOLUTE path of build.xml. The old relative path (../../../../source/...) only
+	// matched the Android/desktop output folders and broke the iOS build, whose C++ build runs deeper.
 	public static function build():Array<Field>
 	{
 		final dir = haxe.io.Path.directory(sys.FileSystem.absolutePath(Context.resolvePath('debug/mem/build.xml'))).split('\\').join('/');

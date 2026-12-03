@@ -148,7 +148,6 @@ class Conductor
 			totalSteps += deltaSteps;
 			totalPos += ((60 / curBPM) * 1000 / 4) * deltaSteps;
 		}
-		// (log of the whole BPM map removed: it was printed on every song load)
 	}
 
 	static function getSectionBeats(song:SwagSong, section:Int)
