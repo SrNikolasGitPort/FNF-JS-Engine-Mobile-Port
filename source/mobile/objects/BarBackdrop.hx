@@ -7,10 +7,8 @@ import flixel.group.FlxGroup;
 import flixel.util.FlxColor;
 import mobile.FullScreenScaleMode;
 
-/**
- * Full Screen: fills the area next to a menu with an enlarged copy (same colors, no dark edge) of the menu's own background,
- * so there are no black bars while every menu element stays exactly where it is in Ratio mode.
- */
+// Full Screen: fills the area next to a menu with an enlarged copy (same colors, no dark edge) of the menu's own background,
+// so there are no black bars while every menu element stays exactly where it is in Ratio mode.
 @:access(flixel.FlxBasic)
 class BarBackdrop extends FlxSprite
 {
@@ -70,10 +68,8 @@ class BarBackdrop extends FlxSprite
 		currentCam = cam;
 	}
 
-	/**
-	 * Enlarges the real background (around its own centre) until it reaches past the bars, so it simply
-	 * continues there: no seam, no second picture. The cameras no longer crop it at the 16:9 edge.
-	 */
+	// Enlarges the real background (around its own centre) until it reaches past the bars, so it simply
+	// continues there: no seam, no second picture. The cameras no longer crop it at the 16:9 edge.
 	static function coverBars(bg:FlxSprite, px:Int, py:Int):Void
 	{
 		final cx = bg.x + bg.width / 2;
@@ -89,12 +85,10 @@ class BarBackdrop extends FlxSprite
 
 	static final solidKey:EReg = ~/^\d+x\d+:/;
 
-	/**
-	 * Flat colour bars and dim overlays that span the whole screen (the yellow band of Story Mode, the dark layer behind
-	 * menus and the pause screen...) end exactly at the edge of the 16:9 picture, which shows up as a cut in the
-	 * side areas. Stretching a plain colour is invisible, so those are widened to reach past the edges.
-	 * Called for every state and sub menu (once their sprites exist); safe to call again.
-	 */
+	// Flat colour bars and dim overlays that span the whole screen (the yellow band of Story Mode, the dark layer behind
+	// menus and the pause screen...) end exactly at the edge of the 16:9 picture, which shows up as a cut in the
+	// side areas. Stretching a plain colour is invisible, so those are widened to reach past the edges.
+	// Called for every state and sub menu (once their sprites exist); safe to call again.
 	public static function widenFlat(group:FlxGroup):Void
 	{
 		final px = FullScreenScaleMode.padX;
@@ -165,10 +159,8 @@ class BarBackdrop extends FlxSprite
 		return null;
 	}
 
-	/**
-	 * Songs: sprites of the stage with scroll factor 0 are drawn relative to the (wider) camera, so they are moved
-	 * by the same amount and a full-screen one is enlarged to cover the extra area.
-	 */
+	// Songs: sprites of the stage with scroll factor 0 are drawn relative to the (wider) camera, so they are moved
+	// by the same amount and a full-screen one is enlarged to cover the extra area.
 	public static function fixFixedSprites(state:FlxState, cam:FlxCamera):Void
 	{
 		final px = FullScreenScaleMode.padX;
@@ -190,11 +182,9 @@ class BarBackdrop extends FlxSprite
 		}
 	}
 
-	/**
-	 * `onCam`: whether the objects of this group are drawn on `cam`. A group (or a sprite) that has its own `cameras`
-	 * decides for itself (the strums, health bar etc. are put on the HUD camera through their group, so they must be
-	 * left alone); everything else uses the default camera, which is the world camera in a song.
-	 */
+	// onCam: whether the objects of this group are drawn on cam. A group (or a sprite) that has its own cameras
+	// decides for itself (the strums, health bar etc. are put on the HUD camera through their group, so they must be
+	// left alone); everything else uses the default camera, which is the world camera in a song.
 	static function walk(group:FlxGroup, cam:FlxCamera, px:Int, py:Int, onCam:Bool):Void
 	{
 		for (member in group.members)

@@ -54,12 +54,10 @@ typedef PadConfig =
 	var editors:Bool;
 }
 
-/**
- * On-screen D-pad and face buttons for menus.
- *
- * Layout is in game coordinates (1280x720). Because everything is drawn on its own camera, the pad
- * stays on top of every state and substate and is not affected by their camera effects.
- */
+// On-screen D-pad and face buttons for menus.
+//
+// Layout is in game coordinates (1280x720). Because everything is drawn on its own camera, the pad
+// stays on top of every state and substate and is not affected by their camera effects.
 class VirtualPad extends FlxTypedGroup<TouchButton>
 {
 	public var mode(default, null):PadMode;
@@ -105,13 +103,13 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 
 		if (cfg.dpad == 1 || cfg.dpad == 2)
 		{
-			buttonUp = make(cx - S * .5, cy - S * 1.5, UP, MobileGraphics.arrowButton(S, 0));
-			buttonDown = make(cx - S * .5, cy + S * .5, DOWN, MobileGraphics.arrowButton(S, 1));
+			buttonUp = make(cx - S * .5, cy - S * 1.5, UP, MobileImages.arrow(0), S);
+			buttonDown = make(cx - S * .5, cy + S * .5, DOWN, MobileImages.arrow(1), S);
 		}
 		if (cfg.dpad == 1 || cfg.dpad == 3)
 		{
-			buttonLeft = make(cx - S * 1.5, cy - S * .5, LEFT, MobileGraphics.arrowButton(S, 2));
-			buttonRight = make(cx + S * .5, cy - S * .5, RIGHT, MobileGraphics.arrowButton(S, 3));
+			buttonLeft = make(cx - S * 1.5, cy - S * .5, LEFT, MobileImages.arrow(2), S);
+			buttonRight = make(cx + S * .5, cy - S * .5, RIGHT, MobileImages.arrow(3), S);
 		}
 
 		// face buttons: two columns that grow upwards from the bottom-right corner
@@ -129,23 +127,24 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 			return MobileControls.viewH - margin - R - row * (R + rowGap);
 
 		if (cfg.a != null)
-			buttonA = face(slotX(0), slotY(0), A, 'A', 0xFF2EA043, cfg.a, R);
+			buttonA = face(slotX(0), slotY(0), A, 'A', cfg.a, R);
 		if (cfg.b != null)
-			buttonB = face(slotX(1), slotY(0), B, 'B', 0xFFD73A49, cfg.b, R);
+			buttonB = face(slotX(1), slotY(0), B, 'B', cfg.b, R);
 		if (cfg.y != null)
-			buttonY = face(slotX(0), slotY(1), Y, 'Y', 0xFFD29922, cfg.y, R);
+			buttonY = face(slotX(0), slotY(1), Y, 'Y', cfg.y, R);
 		if (cfg.x != null)
-			buttonX = face(slotX(1), slotY(1), X, 'X', 0xFF2F81F7, cfg.x, R);
+			buttonX = face(slotX(1), slotY(1), X, 'X', cfg.x, R);
 		if (cfg.c != null)
-			buttonC = face(slotX(0), slotY(2), C, 'C', 0xFF8957E5, cfg.c, R);
+			buttonC = face(slotX(0), slotY(2), C, 'C', cfg.c, R);
 		if (cfg.z != null)
-			buttonZ = face(slotX(1), slotY(2), Z, 'Z', 0xFFE36209, cfg.z, R);
+			buttonZ = face(slotX(1), slotY(2), Z, 'Z', cfg.z, R);
 
 		if (cfg.editors)
 		{
 			// custom wide button that opens the editors, right above A
 			final w = R * 2 + 16;
-			buttonX = new TouchButton(slotX(1), slotY(1) + (R - 84) / 2, X, MobileGraphics.pill(w, 84, 0xFF8957E5));
+			buttonX = new TouchButton(slotX(1), slotY(1) + (R - 84) / 2, X, MobileImages.pill(), w, 84);
+			buttonX.color = 0xFF8957E5;
 			buttonX.hitPadding = 8;
 			buttonX.setLabel('Editors', 30);
 			add(buttonX);
@@ -154,16 +153,16 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 		setAlpha(alpha);
 	}
 
-	function face(x:Float, y:Float, id:MobileButtonID, letter:String, color:Int, caption:String, size:Int):TouchButton
+	function face(x:Float, y:Float, id:MobileButtonID, letter:String, caption:String, size:Int):TouchButton
 	{
-		final button = make(x, y, id, MobileGraphics.letterButton(size, letter, color));
+		final button = make(x, y, id, MobileImages.button(letter), size);
 		button.setLabel(caption, 20, true);
 		return button;
 	}
 
-	function make(x:Float, y:Float, id:MobileButtonID, graphic:flixel.graphics.FlxGraphic):TouchButton
+	function make(x:Float, y:Float, id:MobileButtonID, graphic:flixel.graphics.FlxGraphic, size:Int):TouchButton
 	{
-		final button = new TouchButton(x, y, id, graphic);
+		final button = new TouchButton(x, y, id, graphic, size, size);
 		button.hitPadding = 8; // fingers are bigger than the drawn button
 		add(button);
 		return button;
