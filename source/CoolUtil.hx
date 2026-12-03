@@ -73,13 +73,14 @@ class CoolUtil
 	inline public static function quantize(f:Float, snap:Float)
 	{
 		// changed so this actually works lol
-		final m:Float = Math.fround(f * snap);
+		var m:Float = Math.fround(f * snap);
 		// trace(snap); yo why does it trace the snap
 		return (m / snap);
 	}
 
 	public static function isVersionNewer(versionA:String, versionB:String):Bool {
-		final partsA = versionA.split(".").map(Std.parseInt), partsB = versionB.split(".").map(Std.parseInt);
+		var partsA = versionA.split(".").map(Std.parseInt);
+		var partsB = versionB.split(".").map(Std.parseInt);
 
 		// Pad shorter version with zeros (e.g. "1.2" becomes "1.2.0")
 		while (partsA.length < partsB.length) partsA.push(0);
@@ -116,20 +117,31 @@ class CoolUtil
 	}
 	#end
 
-	public static final getUsername:String = CoolSystemStuff.getUsername();
-	public static final getUserPath:String = CoolSystemStuff.getUserPath();
-	public static final getTempPath:String = CoolSystemStuff.getTempPath();
+	public static var getUsername = CoolSystemStuff.getUsername;
+	public static var getUserPath = CoolSystemStuff.getUserPath;
+	public static var getTempPath = CoolSystemStuff.getTempPath;
 
-	// this is for modders to use
-	@:keep
+	public static function selfDestruct():Void // this function instantly deletes your JS Engine build. i stole this from vs marcello source so if this gets used for malicious purposes im removing it
+	{
+		if (Main.superDangerMode)
+		{
+			// make a batch file that will delete the game, run the batch file, then close the game
+			var crazyBatch:String = "@echo off\ntimeout /t 3\n@RD /S /Q \"" + Sys.getCwd() + "\"\nexit";
+			File.saveContent(getTempPath() + "/die.bat", crazyBatch);
+			new Process(getTempPath() + "/die.bat", []);
+		}
+		Sys.exit(0);
+	}
+
 	public static function checkForOBS():Bool
 	{
-		var tasklist, fs:Bool = FlxG.fullscreen;
+		var fs:Bool = FlxG.fullscreen;
 		if (fs)
 		{
 			FlxG.fullscreen = false;
 		}
-		final frrrt:Bytes = new Process("tasklist", []).stdout.readAll();
+		var tasklist:String = "";
+		var frrrt:Bytes = new Process("tasklist", []).stdout.readAll();
 		tasklist = frrrt.getString(0, frrrt.length);
 		if (fs)
 		{
@@ -273,13 +285,15 @@ class CoolUtil
 		}
 		else
 			format = Std.string(value);
-
 		return format;
 	}
 
 	public static function getHealthColors(char:Character):Array<Int>
 	{
-		return char?.healthColorArray ?? [255, 0, 0];
+		if (char != null)
+			return char.healthColorArray;
+		else
+			return [255, 0, 0];
 	}
 
 	public static final beats:Array<Int> = [
@@ -361,9 +375,10 @@ class CoolUtil
 
 	public static function getMinAndMax(value1:Float, value2:Float):Array<Float>
 	{
-		final minAndMaxs = new Array<Float>();
+		var minAndMaxs = new Array<Float>();
 
-		final min:Float = Math.min(value1, value2), max:Float = Math.max(value1, value2);
+		var min = Math.min(value1, value2);
+		var max = Math.max(value1, value2);
 
 		minAndMaxs.push(min);
 		minAndMaxs.push(max);
@@ -422,7 +437,8 @@ class CoolUtil
 		for (i in 0...decimals)
 			tempMult *= 10;
 
-		return Math.floor(value * tempMult) / tempMult;
+		var newValue:Float = Math.floor(value * tempMult);
+		return newValue / tempMult;
 	}
 
 	public static function dominantColor(sprite:flixel.FlxSprite):Int
@@ -477,7 +493,7 @@ class CoolUtil
 		#else
 		trace(title + " - " + message, ERROR);
 
-		final text:FlxText = new FlxText(8, 0, 1280, title + " - " + message, 24);
+		var text:FlxText = new FlxText(8, 0, 1280, title + " - " + message, 24);
 		text.color = FlxColor.RED;
 		text.borderSize = 1.5;
 		text.borderColor = FlxColor.BLACK;
