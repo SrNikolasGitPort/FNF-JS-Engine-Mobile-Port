@@ -4,9 +4,9 @@ name: iOS build
 # (AltStore / Sideloadly / TrollStore). Runs by hand: Actions > iOS build > Run workflow.
 on:
   workflow_dispatch:
-  # also runs when this file changes, so the build can be started from the mobile branch
+  # also runs when this file changes, so the build can be started from the mobile-port branch
   push:
-    branches: [mobile]
+    branches: [mobile-port]
     paths: ['.github/workflows/ios.yml']
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: mobile
+          ref: mobile-port
 
       - uses: krdlab/setup-haxe@master
         with:
