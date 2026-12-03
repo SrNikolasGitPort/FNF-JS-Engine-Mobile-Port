@@ -8,15 +8,13 @@ import mobile.objects.Hitbox;
 import mobile.objects.KeyPad;
 import mobile.objects.VirtualPad;
 
-/**
- * Owns the touch controls of the current state: one transparent camera that is drawn above
- * everything, a `VirtualPad` for menus and (in songs) a `Hitbox`.
- *
- * Which of the two is shown is decided every frame:
- *  - a state without a hitbox always shows the pad;
- *  - a state with a hitbox shows the hitbox while playing, and swaps to the pad while any substate
- *    (pause menu, game over, options...) or a cutscene is on screen.
- */
+// Owns the touch controls of the current state: one transparent camera that is drawn above
+// everything, a VirtualPad for menus and (in songs) a Hitbox.
+//
+// Which of the two is shown is decided every frame:
+//  - a state without a hitbox always shows the pad;
+//  - a state with a hitbox shows the hitbox while playing, and swaps to the pad while any substate
+//    (pause menu, game over, options...) or a cutscene is on screen.
 @:access(flixel.FlxGame)
 class MobileControls
 {
@@ -28,10 +26,8 @@ class MobileControls
 	public var hitbox(default, null):Hitbox;
 	public var keypad(default, null):KeyPad;
 
-	/**
-	 * Cameras over the black bars next to the game (Screen: Ratio on a phone wider than 16:9), or null when there are none.
-	 * The pause button lives in the right one, the Bot Energy button in the left one.
-	 */
+	// Cameras over the black bars next to the game (Screen: Ratio on a phone wider than 16:9), or null when there are none.
+	// The pause button lives in the right one, the Bot Energy button in the left one.
 	public var rightBar(default, null):FlxCamera;
 	public var leftBar(default, null):FlxCamera;
 
@@ -69,10 +65,8 @@ class MobileControls
 		}
 	}
 
-	/**
-	 * The part of the 1280x720 game that is really on screen, in game pixels. It is always the whole (logical) game;
-	 * the touch buttons are laid out inside this rectangle.
-	 */
+	// The part of the 1280x720 game that is really on screen, in game pixels. It is always the whole (logical) game;
+	// the touch buttons are laid out inside this rectangle.
 	public static var viewX(default, null):Int = 0;
 	public static var viewY(default, null):Int = 0;
 	public static var viewW(default, null):Int = 1280;
@@ -94,10 +88,8 @@ class MobileControls
 		return (mode != null && mode.scale != null && mode.scale.x > 0) ? Math.max(0, mode.offset.x / mode.scale.x) : 0;
 	}
 
-	/**
-	 * Hooked to `FlxG.signals.postStateSwitch`: runs after every state has finished `create()`,
-	 * so all of the state's cameras exist and the touch camera ends up on top of them.
-	 */
+	// Hooked to FlxG.signals.postStateSwitch: runs after every state has finished create(),
+	// so all of the state's cameras exist and the touch camera ends up on top of them.
 	public static function onStateSwitched():Void
 	{
 		final state = FlxG.state;
@@ -132,10 +124,8 @@ class MobileControls
 	static function keyPresetOf(state:FlxState):Null<Array<mobile.objects.KeyPad.KeySpec>>
 		return KeyPad.presetFor(Type.getClassName(Type.getClass(state)));
 
-	/**
-	 * Creates the controls for `state` and adds them to it.
-	 * Call after the state has built its own cameras (MusicBeatState does it from `createPost`).
-	 */
+	// Creates the controls for state and adds them to it.
+	// Call after the state has built its own cameras (MusicBeatState does it from createPost).
 	public static function attach(state:FlxState, padMode:PadMode, withHitbox:Bool):MobileControls
 	{
 		detach();
@@ -276,11 +266,9 @@ class MobileControls
 
 	var drawnBy:FlxState;
 
-	/**
-	 * Game over (and a few other sub menus) stop the state from being drawn (persistentDraw = false), and the buttons are
-	 * members of the state: they vanished exactly when the A/B buttons are needed. While such a sub menu is open the
-	 * pad is handed to it, and given back when it closes.
-	 */
+	// Game over (and a few other sub menus) stop the state from being drawn (persistentDraw = false), and the buttons are
+	// members of the state: they vanished exactly when the A/B buttons are needed. While such a sub menu is open the
+	// pad is handed to it, and given back when it closes.
 	function keepPadDrawn():Void
 	{
 		if (pad == null || state == null)

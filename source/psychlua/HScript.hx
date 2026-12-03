@@ -73,8 +73,7 @@ class HScript
 		interp.variables.set('ShaderFilter', openfl.filters.ShaderFilter);
 		interp.variables.set('StringTools', StringTools);
 
-		// Classes scripts expect to find without calling addHaxeLibrary (same set as newer Psych-based engines).
-		// Only the ones that exist in this build are added, and nothing already set above is replaced.
+		// default classes for scripts, only the ones that exist in this build
 		for (path in COMMON_CLASSES)
 		{
 			final name = path.substr(path.lastIndexOf('.') + 1);
@@ -87,7 +86,7 @@ class HScript
 		}
 
 		#if SHADERS_ALLOWED
-		// Haxe scripts: `var sh = makeShader('myShader'); sprite.shader = sh;` (reads mods/<mod>/shaders/myShader.frag and/or .vert)
+		// hx: var sh = makeShader('myShader'); sprite.shader = sh;
 		interp.variables.set('ShaderLoader', shaders.ShaderLoader);
 		interp.variables.set('ErrorHandledRuntimeShader', shaders.ErrorHandledShader.ErrorHandledRuntimeShader);
 		interp.variables.set('makeShader', function(name:String):Dynamic

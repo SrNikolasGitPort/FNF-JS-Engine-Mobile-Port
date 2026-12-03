@@ -61,7 +61,7 @@ class StartupState extends MusicBeatState
 	override public function create():Void
 	{
 		#if mobile
-		mobilePadMode = NONE; // the whole screen is the skip button
+		mobilePadMode = NONE; // tap anywhere to skip
 		#end
 		if (DateUtils.isChristmas()) //Only triggers if the date is between 12/16 and 12/31
 		{

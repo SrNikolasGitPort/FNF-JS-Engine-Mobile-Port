@@ -4,16 +4,16 @@ import Controls;
 import flixel.input.keyboard.FlxKey;
 
 class ClientPrefs { //default settings if it can't find a save file containing your current settings
-	//Mobile Settings (only used by touch builds, but kept everywhere so saves stay compatible)
-	public static var mobilePadAlpha:Float = 0.6; // opacity of the menu D-pad / A / B buttons
-	public static var hitboxAlpha:Float = 0.35; // opacity of the gameplay hitbox lanes
+	//Mobile Settings
+	public static var mobilePadAlpha:Float = 0.6; // menu pad opacity
+	public static var hitboxAlpha:Float = 0.35; // hitbox opacity
 	public static var hitboxStyle:String = 'Gradient'; // Gradient / Flat / Outline
 	public static var hitboxPosition:String = 'Full'; // Full / Bottom
-	public static var hideHitboxHints:Bool = false; // true = the lanes are never drawn (they still work)
-	public static var mobileVibration:Bool = false; // short vibration on every button press
-	public static var screensaver:Bool = false; // let the phone sleep while idle
-	public static var mobileExtraButtons:Bool = false; // shows the Bot Energy button in songs
-	public static var mobileScaleMode:String = 'Ratio'; // Ratio (16:9 with black bars) / Full Screen (normal picture, no bars, no zoom) / Stretched (distorted to the whole screen)
+	public static var hideHitboxHints:Bool = false; // lanes still work, just not drawn
+	public static var mobileVibration:Bool = false; // vibrate on press
+	public static var screensaver:Bool = false; // let the screen turn off
+	public static var mobileExtraButtons:Bool = false; // Bot Energy button
+	public static var mobileScaleMode:String = 'Ratio'; // Ratio / Full Screen / Stretched
 
 	//Gameplay Settings
 	public static var controllerMode:Bool = false;
@@ -42,7 +42,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var oppNoteSplashes:Bool = true;
 	public static var showNPS:Bool = true;
 	public static var showComboInfo:Bool = true;
-	public static var maxSplashLimit:Int = #if mobile 8 #else 16 #end; // fewer note splashes alive at once on phones
+	public static var maxSplashLimit:Int = #if mobile 8 #else 16 #end; // less splashes on phones
 	public static var oppNoteAlpha:Float = 0.65;
 	public static var hideHud:Bool = false;
 	public static var tauntOnGo:Bool = true;
@@ -88,7 +88,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var lowQuality:Bool = false;
 	public static var globalAntialiasing:Bool = true;
 	public static var shaders:Bool = true;
-	// phones: upload textures to the GPU and free the CPU copy (much less RAM, fewer out-of-memory closes)
+	// phones: keep textures on the GPU only (saves a lot of RAM)
 	public static var cacheOnGPU:Bool = #if mobile true #else false #end;
 	public static var dynamicSpawnTime:Bool = false;
 	public static var noteSpawnTime:Float = 1;
@@ -337,7 +337,16 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		}
 
 		#if mobile
-		mobile.backend.ScreenTimeout.apply();
+		// reset the Perfect! window once, it could get a weird value (like 11ms) from touch scrolling
+		if (FlxG.save.data.perfectWindowFixed != true)
+		{
+			perfectWindow = 15.0;
+			FlxG.save.data.perfectWindow = 15.0;
+			FlxG.save.data.perfectWindowFixed = true;
+			FlxG.save.flush();
+		}
+		// 32-bit phones run out of memory easily, so lighter defaults (applied once)
+		#if mobile lime.system.System.allowScreenTimeout = screensaver; #end
 
 		if (FlxG.save.data.lowMemoryApplied != true)
 		{
@@ -351,7 +360,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			FlxG.save.data.lowMemoryApplied = true;
 			FlxG.save.flush();
 		}
-		// the touch hitbox is read through Controls like a gamepad, never through keyboard events
+		// the hitbox is read through Controls like a gamepad
 		controllerMode = true;
 		#end
 

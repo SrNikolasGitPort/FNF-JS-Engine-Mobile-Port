@@ -6,13 +6,11 @@ import lime.utils.Assets as LimeAssets;
 import sys.FileSystem;
 import sys.io.File;
 
-/**
- * Copies every file of the APK's asset bundle into the game folder, a few files per frame,
- * so the engine's `FileSystem` based code (Paths, Mods, Lua, charts...) finds them like on desktop.
- *
- * Runs on first launch and again whenever a new build is installed (`BuildStamp`). Files whose size
- * did not change are skipped, so an update only rewrites what is different. Mods are never deleted.
- */
+// Copies every file of the APK's asset bundle into the game folder, a few files per frame,
+// so the engine's FileSystem based code (Paths, Mods, Lua, charts...) finds them like on desktop.
+//
+// Runs on first launch and again whenever a new build is installed (BuildStamp). Files whose size
+// did not change are skipped, so an update only rewrites what is different. Mods are never deleted.
 @:access(lime.utils.Assets)
 @:access(lime.utils.AssetLibrary)
 class AssetExtractor

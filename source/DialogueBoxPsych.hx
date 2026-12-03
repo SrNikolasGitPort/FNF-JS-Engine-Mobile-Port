@@ -273,8 +273,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 	{
 		if(ignoreThisFrame) {
 			ignoreThisFrame = false;
-			// the first line is laid out before the dialogue is on screen: lay it out again now, the same way every
-			// later line is (this is what the first line was missing: wrong size/position)
+			// the first line gets laid out before the box is on screen, so do it again here
 			if(daText != null) {
 				var firstText:String = daText.text;
 				daText.setScale(0.7, 0.7);
@@ -291,7 +290,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 			bgFade.alpha += 0.5 * elapsed;
 			if(bgFade.alpha > 0.5) bgFade.alpha = 0.5;
 
-			if(PlayerSettings.player1.controls.ACCEPT #if mobile || FlxG.touches.justStarted().length > 0 #end) { // on a phone a tap anywhere advances
+			if(PlayerSettings.player1.controls.ACCEPT #if mobile || FlxG.touches.justStarted().length > 0 #end) { // tap to advance on phones
 				if(!daText.finishedText) {
 					daText.finishText();
 					if(skipDialogueThing != null) {

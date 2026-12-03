@@ -5,20 +5,18 @@ import haxe.io.Path;
 import sys.FileSystem;
 #end
 
-/**
- * Where the game keeps its files on a phone: the shared (external) storage, in a hidden folder.
- *
- *   /storage/emulated/0/.JSEMobile/
- *     assets/   the game's assets, copied out of the APK on first launch (see AssetExtractor)
- *     mods/     put your mods here
- *
- * The APK is read-only and its `assets/` cannot be opened with `sys.FileSystem`, which the engine
- * (and every mod) uses everywhere, so the game works from this normal folder instead.
- *
- * Reaching the shared storage needs the storage permission: "All files access" on Android 11+,
- * the classic read/write permission on Android 6 to 10. `MobileInitState` asks for it.
- * If the phone has no usable shared storage at all, the app's own external folder is used.
- */
+// Where the game keeps its files on a phone: the shared (external) storage, in a hidden folder.
+//
+//   /storage/emulated/0/.JSEMobile/
+//     assets/   the game's assets, copied out of the APK on first launch (see AssetExtractor)
+//     mods/     put your mods here
+//
+// The APK is read-only and its assets/ cannot be opened with sys.FileSystem, which the engine
+// (and every mod) uses everywhere, so the game works from this normal folder instead.
+//
+// Reaching the shared storage needs the storage permission: "All files access" on Android 11+,
+// the classic read/write permission on Android 6 to 10. MobileInitState asks for it.
+// If the phone has no usable shared storage at all, the app's own external folder is used.
 class StorageUtil
 {
 	public static inline var FOLDER_NAME:String = '.JSEMobile';

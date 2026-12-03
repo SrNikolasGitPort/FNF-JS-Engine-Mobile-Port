@@ -53,7 +53,7 @@ class TitleState extends MusicBeatState
   override public function create():Void
   {
     #if mobile
-    mobilePadMode = NONE; // no buttons: tap anywhere
+    mobilePadMode = NONE; // tap anywhere
     #end
     Paths.clearStoredMemory();
     Paths.clearUnusedMemory();

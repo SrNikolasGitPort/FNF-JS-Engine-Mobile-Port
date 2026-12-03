@@ -57,11 +57,9 @@ enum Device
 	Gamepad(id:Int);
 }
 
-/**
- * Since, in many cases multiple actions should use similar keys, we don't want the
- * rebinding UI to list every action. ActionBinders are what the user percieves as
- * an input so, for instance, they can't set jump-press and jump-release to different keys.
- */
+// Since, in many cases multiple actions should use similar keys, we don't want the
+// rebinding UI to list every action. ActionBinders are what the user percieves as
+// an input so, for instance, they can't set jump-press and jump-release to different keys.
 enum Control
 {
 	UI_UP;
@@ -87,10 +85,8 @@ enum KeyboardScheme
 	Custom;
 }
 
-/**
- * A list of actions that a player would invoke via some input device.
- * Uses FlxActions to funnel various inputs to a single action.
- */
+// A list of actions that a player would invoke via some input device.
+// Uses FlxActions to funnel various inputs to a single action.
 class Controls extends FlxActionSet
 {
 	var _ui_up = new FlxActionDigital(Action.UI_UP);
@@ -328,11 +324,9 @@ class Controls extends FlxActionSet
 	}
 
 	#if mobile
-	/**
-	 * Binds the on-screen buttons (see `MobileInput`) to the same actions the keyboard and gamepads use,
-	 * so every state and substate works with touch without knowing about it.
-	 * Keyboard bindings are removed/re-added by `setKeyboardScheme`, these are not touched by it.
-	 */
+	// Binds the on-screen buttons (see MobileInput) to the same actions the keyboard and gamepads use,
+	// so every state and substate works with touch without knowing about it.
+	// Keyboard bindings are removed/re-added by setKeyboardScheme, these are not touched by it.
 	function addMobileInputs():Void
 	{
 		inline function bind(control:Control, id:MobileButtonID)
@@ -423,12 +417,10 @@ class Controls extends FlxActionSet
 		FlxG.inputs.add(actions);
 	}
 
-	/**
-	 * Calls a function passing each action bound by the specified control
-	 * @param control
-	 * @param func
-	 * @return ->Void)
-	 */
+	// Calls a function passing each action bound by the specified control
+	// @param control
+	// @param func
+	// @return ->Void)
 	function forEachBound(control:Control, func:FlxActionDigital->FlxInputState->Void)
 	{
 		switch (control)
@@ -547,10 +539,8 @@ class Controls extends FlxActionSet
 		}
 	}
 
-	/**
-	 * Sets all actions that pertain to the binder to trigger when the supplied keys are used.
-	 * If binder is a literal you can inline this
-	 */
+	// Sets all actions that pertain to the binder to trigger when the supplied keys are used.
+	// If binder is a literal you can inline this
 	public function bindKeys(control:Control, keys:Array<FlxKey>) {
 		var copyKeys:Array<FlxKey> = keys.copy();
 		for (i in 0...copyKeys.length) {
@@ -729,19 +719,15 @@ class Controls extends FlxActionSet
 		#end
 	}
 
-	/**
-	 * Sets all actions that pertain to the binder to trigger when the supplied keys are used.
-	 * If binder is a literal you can inline this
-	 */
+	// Sets all actions that pertain to the binder to trigger when the supplied keys are used.
+	// If binder is a literal you can inline this
 	public function bindButtons(control:Control, id, buttons)
 	{
 		inline forEachBound(control, (action, state) -> addButtons(action, buttons, state, id));
 	}
 
-	/**
-	 * Sets all actions that pertain to the binder to trigger when the supplied keys are used.
-	 * If binder is a literal you can inline this
-	 */
+	// Sets all actions that pertain to the binder to trigger when the supplied keys are used.
+	// If binder is a literal you can inline this
 	public function unbindButtons(control:Control, gamepadID:Int, buttons)
 	{
 		inline forEachBound(control, (action, _) -> removeButtons(action, gamepadID, buttons));
