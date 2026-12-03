@@ -13,6 +13,7 @@ import sys.FileSystem;
 //
 // They are kept here and not in Paths' cache because Paths.clearStoredMemory()
 // would free them in the middle of a song.
+@:access(flixel.system.frontEnds.BitmapFrontEnd)
 class MobileImages
 {
 	static final store:Map<String, FlxGraphic> = [];
