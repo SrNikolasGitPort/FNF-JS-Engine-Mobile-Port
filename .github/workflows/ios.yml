@@ -105,3 +105,5 @@ jobs:
           done
           gh release upload MobilePort JS-iOS.ipa --clobber
 # rerun 9
+
+# rebuild with the png buttons
