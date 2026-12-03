@@ -14,14 +14,12 @@ typedef KeySpec =
 	@:optional var sticky:Bool;
 }
 
-/**
- * A grid of small on-screen keyboard keys for the editors.
- *
- * The editors were written for a keyboard (Space, W/A/S/D, Ctrl, Shift, Esc...). Every button here
- * types the real key through `MobileInput`, so the editors work with touch without being rewritten.
- * Ctrl / Shift / Alt are "sticky": tap once to hold, tap again to release.
- * A small tab at the bottom hides/shows the whole grid so it never gets in the way.
- */
+// A grid of small on-screen keyboard keys for the editors.
+//
+// The editors were written for a keyboard (Space, W/A/S/D, Ctrl, Shift, Esc...). Every button here
+// types the real key through MobileInput, so the editors work with touch without being rewritten.
+// Ctrl / Shift / Alt are "sticky": tap once to hold, tap again to release.
+// A small tab at the bottom hides/shows the whole grid so it never gets in the way.
 class KeyPad extends FlxTypedGroup<TouchButton>
 {
 	// Stays collapsed/expanded across editors for the whole session.
@@ -94,7 +92,8 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			final row = Std.int(i / perRow);
 			final s = spec[i];
 			final id = MobileInput.allocId();
-			final b = new TouchButton(x0 + col * (KEY_W + KEY_GAP), y0 - (rows - 1 - row) * (KEY_H + KEY_GAP), id, MobileGraphics.pill(KEY_W, KEY_H, s.sticky == true ? 0xFFD29922 : 0xFF2F81F7));
+			final b = new TouchButton(x0 + col * (KEY_W + KEY_GAP), y0 - (rows - 1 - row) * (KEY_H + KEY_GAP), id, MobileImages.pill(), KEY_W, KEY_H);
+			b.color = s.sticky == true ? 0xFFD29922 : 0xFF2F81F7;
 			b.hitPadding = 2;
 			b.setLabel(s.label, 22);
 			b.sticky = s.sticky == true;
@@ -105,7 +104,8 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 		}
 
 		toggleId = MobileInput.allocId();
-		toggle = new TouchButton(MobileControls.viewW - 10 - 170, MobileControls.viewH - 10 - 44, toggleId, MobileGraphics.pill(170, 44, 0xFF444444));
+		toggle = new TouchButton(MobileControls.viewW - 10 - 170, MobileControls.viewH - 10 - 44, toggleId, MobileImages.pill(), 170, 44);
+		toggle.color = 0xFF444444;
 		toggle.hitPadding = 6;
 		toggle.exclusive = true;
 		toggle.priority = 10;

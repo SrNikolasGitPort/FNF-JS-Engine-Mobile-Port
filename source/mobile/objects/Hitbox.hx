@@ -5,13 +5,11 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import mobile.MobileControls;
 import mobile.MobileInput;
 
-/**
- * Gameplay controls: four tall lanes that behave like the four arrow keys.
- *
- * Lanes are plain touch areas, so you can slide from lane to lane, hold sustains with one finger
- * and use all four lanes at once. A small pause button sits in the top-right corner and is
- * "exclusive", so tapping it never hits a note.
- */
+// Gameplay controls: four tall lanes that behave like the four arrow keys.
+//
+// Lanes are plain touch areas, so you can slide from lane to lane, hold sustains with one finger
+// and use all four lanes at once. A small pause button sits in the top-right corner and is
+// "exclusive", so tapping it never hits a note.
 class Hitbox extends FlxTypedGroup<TouchButton>
 {
 	// Lane colours, left to right: purple, blue, green, red (same order as the note directions).
@@ -30,13 +28,11 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 	final hideHints:Bool;
 	var activeNow:Bool = true;
 
-	/**
-	 * @param alpha     idle opacity of the lanes (0 hides them but they keep working)
-	 * @param style     0 = gradient, 1 = flat, 2 = outline only
-	 * @param bottomOnly true = lanes cover the lower part of the screen only, false = the whole screen
-	 * @param extra     adds the Bot Energy button
-	 * @param hideHints never draw the lanes (not even when pressed); they keep working
-	 */
+	// @param alpha     idle opacity of the lanes (0 hides them but they keep working)
+	// @param style     0 = gradient, 1 = flat, 2 = outline only
+	// @param bottomOnly true = lanes cover the lower part of the screen only, false = the whole screen
+	// @param extra     adds the Bot Energy button
+	// @param hideHints never draw the lanes (not even when pressed); they keep working
 	public function new(alpha:Float, style:Int, bottomOnly:Bool, extra:Bool, hideHints:Bool = false)
 	{
 		super();
@@ -47,7 +43,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 		buildLanes();
 
-		pauseButton = new TouchButton(MobileControls.viewW - 96 - 14, 14, PAUSE, MobileGraphics.pauseButton(96));
+		pauseButton = new TouchButton(MobileControls.viewW - 96 - 14, 14, PAUSE, MobileImages.pause(), 96, 96);
 		pauseButton.priority = 10;
 		pauseButton.exclusive = true;
 		pauseButton.hitPadding = 14;
@@ -57,7 +53,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 		if (extra)
 		{
-			extraButton = new TouchButton(14, 14, BOT_ENERGY, MobileGraphics.letterButton(96, 'E', 0xFFD29922));
+			extraButton = new TouchButton(14, 14, BOT_ENERGY, MobileImages.button('e'), 96, 96);
 			extraButton.priority = 10;
 			extraButton.exclusive = true;
 			extraButton.hitPadding = 14;
@@ -76,7 +72,8 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		{
 			final x0 = Math.round(i * MobileControls.viewW / 4);
 			final x1 = Math.round((i + 1) * MobileControls.viewW / 4);
-			final lane = new TouchButton(x0, top, ids[i], MobileGraphics.hitboxLane(x1 - x0, laneH, COLORS[i], style));
+			final lane = new TouchButton(x0, top, ids[i], MobileImages.lane(style), x1 - x0, laneH);
+			lane.color = COLORS[i];
 			lane.pressedScale = 1; // lanes should not shrink, they tile the screen
 			lane.pressedAlpha = hideHints ? 0 : Math.min(1, laneAlpha + 0.45);
 			lane.setIdleAlpha(hideHints ? 0 : laneAlpha);
@@ -89,10 +86,8 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		}
 	}
 
-	/**
-	 * Puts the pause button in the right black bar and the Bot Energy button in the left one.
-	 * Buttons are 96 px wide, so a bar needs at least `SIDE_MIN` px.
-	 */
+	// Puts the pause button in the right black bar and the Bot Energy button in the left one.
+	// Buttons are 96 px wide, so a bar needs at least SIDE_MIN px.
 	public function moveToBars(right:FlxCamera, left:FlxCamera, barWidth:Float):Void
 	{
 		final x = Math.floor((barWidth - 96) / 2);

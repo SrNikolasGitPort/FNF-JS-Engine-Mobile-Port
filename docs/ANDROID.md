@@ -89,3 +89,9 @@ Runtime shaders work the same in Lua and in Haxe scripts, on every phone:
 ## Credits
 
 Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
+
+## Touch button images
+
+The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z/E, pause, pill and the three hitbox lane styles).
+To change how they look, edit those files or drop files with the same names in `mods/images/mobile/`.
+`pill.png` and the `lane_*.png` files are white on purpose, the game tints them.

@@ -4,10 +4,8 @@ import flixel.FlxSprite;
 import flixel.graphics.FlxGraphic;
 import mobile.MobileInput;
 
-/**
- * A screen area that reports touches to `MobileInput`.
- * It never reads the touches itself: `MobileInput` tests every registered button once per frame.
- */
+// A screen area that reports touches to MobileInput.
+// It never reads the touches itself: MobileInput tests every registered button once per frame.
 class TouchButton extends FlxSprite
 {
 	public var id:Int;
@@ -24,10 +22,8 @@ class TouchButton extends FlxSprite
 	// Extra touch area around the sprite, in game pixels.
 	public var hitPadding:Float = 0;
 
-	/**
-	 * >= 0: this button types a keyboard key (see `MobileInput`), so keyboard-only code such as the editors
-	 * reacts to it exactly as if the key was pressed on a physical keyboard.
-	 */
+	// >= 0: this button types a keyboard key (see MobileInput), so keyboard-only code such as the editors
+	// reacts to it exactly as if the key was pressed on a physical keyboard.
 	public var keyCode:Int = -1;
 
 	// Key buttons only: a tap latches the key down until the next tap (for Ctrl / Shift / Alt).
@@ -48,12 +44,22 @@ class TouchButton extends FlxSprite
 	public var pressedScale:Float = 0.92;
 
 	var wasPressed:Bool = false;
+	var baseX:Float = 1;
+	var baseY:Float = 1;
 
-	public function new(x:Float, y:Float, id:Int, graphic:FlxGraphic)
+	// w / h: size on screen in game pixels (the image is scaled to it). Leave empty to keep the image size.
+	public function new(x:Float, y:Float, id:Int, graphic:FlxGraphic, w:Int = 0, h:Int = 0)
 	{
 		super(x, y);
 		this.id = id;
 		loadGraphic(graphic);
+		if (w > 0 && h > 0)
+		{
+			setGraphicSize(w, h);
+			updateHitbox();
+		}
+		baseX = scale.x;
+		baseY = scale.y;
 		scrollFactor.set();
 		moves = false;
 		immovable = true;
@@ -76,14 +82,12 @@ class TouchButton extends FlxSprite
 			wasPressed = isPressed;
 			alpha = isPressed ? pressedAlpha : idleAlpha;
 			final s = isPressed ? pressedScale : 1.0;
-			scale.set(s, s);
+			scale.set(baseX * s, baseY * s);
 		}
 	}
 
-	/**
-	 * Adds a caption. `above` puts it over the button (round face buttons), otherwise it is centred inside
-	 * (pill buttons).
-	 */
+	// Adds a caption. above puts it over the button (round face buttons), otherwise it is centred inside
+	// (pill buttons).
 	public function setLabel(text:String, size:Int = 20, above:Bool = false):Void
 	{
 		if (text == null || text == '')
