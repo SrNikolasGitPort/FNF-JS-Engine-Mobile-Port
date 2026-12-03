@@ -88,4 +88,4 @@ Runtime shaders work the same in Lua and in Haxe scripts, on every phone:
 
 ## Credits
 
-Mobile port by **Sr Naiko** (main porter, used a little AI for the port programming): https://youtube.com/@srnaikoxz
+Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
