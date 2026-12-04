@@ -51,9 +51,6 @@ class MobileInput implements IFlxInputManager
 	static final claimed:Array<Bool> = [];
 	static final point:flixel.math.FlxPoint = flixel.math.FlxPoint.get();
 
-	// Set from the options menu: short vibration when a button goes down.
-	public static var vibrate:Bool = false;
-
 	public static function init():Void
 	{
 		if (instance != null)
@@ -62,6 +59,7 @@ class MobileInput implements IFlxInputManager
 		FlxG.inputs.add(instance);
 		// autoPause is off, so a held lane would stay down after the app goes to the background
 		FlxG.signals.focusLost.add(releaseAll);
+		mobile.backend.ScreenTimeout.init();
 
 		// has to run right after the touch manager, otherwise Controls sees the buttons a frame late
 		final list = FlxG.inputs.list;
@@ -168,11 +166,20 @@ class MobileInput implements IFlxInputManager
 		}
 	}
 
+	// Buttons that were held when releaseAll() ran. They stay ignored until the finger lifts, otherwise a
+	// touch that is still down would count as a brand new press on the next frame (the Screen option in
+	// Mobile Options kept flipping because of this).
+	static final blocked:Array<Bool> = [];
+
 	public static function releaseAll():Void
 	{
 		releaseKeys();
+		while (blocked.length < inputs.length)
+			blocked.push(false);
 		for (i in 0...inputs.length)
 		{
+			if (inputs[i].pressed || down[i])
+				blocked[i] = true;
 			down[i] = false;
 			inputs[i].reset();
 		}
@@ -219,7 +226,7 @@ class MobileInput implements IFlxInputManager
 				{
 					final touch = touches[i];
 					// pressed, just pressed, or a tap that already ended inside this very frame
-if (touch == null || !(touch.pressed || touch.justPressed || (touch.justReleased && quickTaps.length > 0 && quickTaps.contains(touch.touchPointID))))
+					if (touch == null || !(touch.pressed || touch.justPressed || (touch.justReleased && quickTaps.length > 0 && quickTaps.contains(touch.touchPointID))))
 						continue;
 					if (claimed[i] && !button.exclusive)
 						continue;
@@ -238,17 +245,25 @@ if (touch == null || !(touch.pressed || touch.justPressed || (touch.justReleased
 		if (quickTaps.length > 0)
 			quickTaps.resize(0);
 
+		while (blocked.length < down.length)
+			blocked.push(false);
+		for (i in 0...down.length)
+		{
+			if (!blocked[i])
+				continue;
+			if (down[i])
+				down[i] = false;
+			else
+				blocked[i] = false;
+		}
+
 		// press()/release() first, update() after: this makes JUST_PRESSED last exactly one frame,
 		// the same way FlxKeyboard behaves.
-		var buzz:Bool = false;
 		for (i in 0...inputs.length)
 		{
 			final input = inputs[i];
 			if (down[i] && !input.pressed)
-			{
 				input.press();
-				buzz = true;
-			}
 			else if (!down[i] && input.pressed)
 				input.release();
 			input.update();
@@ -271,10 +286,6 @@ if (touch == null || !(touch.pressed || touch.justPressed || (touch.justReleased
 				sendKey(button.keyCode, false);
 		}
 
-		#if mobile
-		if (buzz && vibrate)
-			lime.ui.Haptic.vibrate(0, 12);
-		#end
 	}
 
 	public function reset():Void

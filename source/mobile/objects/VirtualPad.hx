@@ -172,7 +172,10 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 	{
 		for (button in members)
 			if (button != null)
+			{
 				button.setIdleAlpha(value);
+				button.pressedAlpha = value <= 0 ? 0 : 1; // 0% means invisible, also while pressed
+			}
 	}
 
 	// Shows/hides the pad and keeps MobileInput from reading touches on a hidden pad.

@@ -27,9 +27,8 @@ class MobileControls
 	public var keypad(default, null):KeyPad;
 
 	// Cameras over the black bars next to the game (Screen: Ratio on a phone wider than 16:9), or null when there are none.
-	// The pause button lives in the right one, the Bot Energy button in the left one.
+	// The pause button lives in the right one.
 	public var rightBar(default, null):FlxCamera;
-	public var leftBar(default, null):FlxCamera;
 
 	// Set by gameplay while a cutscene / dialogue is running: shows the pad instead of the hitbox.
 	public var cutsceneMode:Bool = false;
@@ -107,7 +106,7 @@ class MobileControls
 		try
 		{
 			if (instance != null)
-				for (c in [instance.camera, instance.rightBar, instance.leftBar])
+				for (c in [instance.camera, instance.rightBar])
 					FullScreenScaleMode.protect(c);
 			if (Std.isOfType(state, PlayState))
 				mobile.objects.BarBackdrop.fixFixedSprites(state, PlayState.instance.camGame);
@@ -130,7 +129,6 @@ class MobileControls
 	{
 		detach();
 		MobileInput.init();
-		MobileInput.vibrate = ClientPrefs.mobileVibration;
 		final keys = keyPresetOf(state);
 		instance = new MobileControls(state, keys != null ? NONE : padMode, withHitbox, keys);
 		return instance;
@@ -169,16 +167,15 @@ class MobileControls
 		if (withHitbox && bar >= Hitbox.SIDE_MIN)
 		{
 			rightBar = sideCamera(FlxG.width, bar);
-			leftBar = sideCamera(-bar, bar);
 		}
 
 		if (withHitbox)
 		{
-			hitbox = new Hitbox(ClientPrefs.hitboxAlpha, hitboxStyle(), ClientPrefs.hitboxPosition == 'Bottom', ClientPrefs.mobileExtraButtons,
+			hitbox = new Hitbox(ClientPrefs.hitboxAlpha, ClientPrefs.extraButtons, ClientPrefs.extraPosition, ClientPrefs.hitboxPosition == 'Bottom',
 				ClientPrefs.hideHitboxHints);
 			hitbox.assignCamera(camera);
 			if (rightBar != null)
-				hitbox.moveToBars(rightBar, leftBar, bar);
+				hitbox.moveToBars(rightBar, bar);
 			state.add(hitbox);
 			// the chart editor's test play ends with Esc, not with the pause control
 			if (Std.isOfType(state, editors.EditorPlayState))
@@ -206,19 +203,13 @@ class MobileControls
 		return cam;
 	}
 
-	static function hitboxStyle():Int
-	{
-		return switch (ClientPrefs.hitboxStyle)
-		{
-			case 'Flat': 1;
-			case 'Outline': 2;
-			default: 0;
-		}
-	}
-
 	// True when something besides the main state is being shown (pause menu, options, fades...).
+	// The fade between states is a substate too, but it is not a menu: it must not swap the hitbox for the pad.
 	static inline function substateOpen():Bool
-		return FlxG.state != null && FlxG.state.subState != null;
+		return FlxG.state != null && FlxG.state.subState != null && !inTransition();
+
+	static inline function inTransition():Bool
+		return FlxG.state != null && Std.isOfType(FlxG.state.subState, CustomFadeTransition);
 
 	function onPreUpdate():Void
 	{
@@ -229,16 +220,16 @@ class MobileControls
 			game.setChildIndex(camera.flashSprite, top);
 		// the bar cameras never overlap the game area, so they only need to stay above what is added later
 		if (rightBar != null && game.getChildIndex(rightBar.flashSprite) != top - 1)
-		{
 			game.setChildIndex(rightBar.flashSprite, top - 1);
-			game.setChildIndex(leftBar.flashSprite, top - 1);
-		}
 
 		keepPadDrawn();
 
+		// nothing is drawn or touchable during the fade between states (the song is still loading)
+		final fading = inTransition();
+
 		if (hitbox == null)
 		{
-			final padOn = !touchOnly;
+			final padOn = !touchOnly && !fading;
 			if (pad != null && lastShowPad != padOn)
 			{
 				lastShowPad = padOn;
@@ -249,9 +240,9 @@ class MobileControls
 			return;
 		}
 
-		final showPad = !touchOnly && (substateOpen() || cutsceneMode);
-		final showHitbox = !touchOnly && !showPad;
-		final mode = touchOnly ? 2 : (showPad ? 1 : 0);
+		final showPad = !touchOnly && !fading && (substateOpen() || cutsceneMode);
+		final showHitbox = !touchOnly && !fading && !showPad;
+		final mode = (touchOnly || fading) ? 2 : (showPad ? 1 : 0);
 		if (mode == lastMode)
 			return;
 		lastMode = mode;
@@ -260,7 +251,7 @@ class MobileControls
 		hitbox.setActive(showHitbox);
 		if (pad != null)
 			pad.setActive(showPad);
-		if (showPad || touchOnly)
+		if (showPad || touchOnly || fading)
 			MobileInput.releaseAll(); // do not carry a held lane into the menu / dialogue
 	}
 
@@ -301,7 +292,6 @@ class MobileControls
 	{
 		if (pad != null)
 			pad.setAlpha(ClientPrefs.mobilePadAlpha);
-		MobileInput.vibrate = ClientPrefs.mobileVibration;
 	}
 
 	function destroy():Void
@@ -320,7 +310,7 @@ class MobileControls
 					o.destroy();
 				}
 			}
-			for (cam in [camera, rightBar, leftBar])
+			for (cam in [camera, rightBar])
 				if (cam != null && FlxG.cameras.list.contains(cam))
 					FlxG.cameras.remove(cam, true);
 		}
@@ -331,7 +321,6 @@ class MobileControls
 		state = null;
 		camera = null;
 		rightBar = null;
-		leftBar = null;
 		MobileInput.releaseAll();
 	}
 }
