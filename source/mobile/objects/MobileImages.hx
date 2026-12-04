@@ -22,7 +22,7 @@ class MobileImages
 	public static function arrow(dir:Int):FlxGraphic
 		return load('arrow_' + ['up', 'down', 'left', 'right'][dir]);
 
-	// letter: a, b, x, y, c, z or e
+	// letter: a, b, x, y, c or z
 	public static function button(letter:String):FlxGraphic
 		return load('button_' + letter.toLowerCase());
 
@@ -32,9 +32,9 @@ class MobileImages
 	public static function pause():FlxGraphic
 		return load('pause');
 
-	// style: 0 = gradient, 1 = flat, 2 = outline
-	public static function lane(style:Int):FlxGraphic
-		return load('lane_' + ['gradient', 'flat', 'outline'][style]);
+	// any image from images/mobile, without the extension (used by hitbox.xml)
+	public static function get(name:String):FlxGraphic
+		return load(name);
 
 	static function load(name:String):FlxGraphic
 	{

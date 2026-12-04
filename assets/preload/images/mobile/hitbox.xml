@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Layout of the gameplay hitbox.
+	Every number is a fraction of the visible screen (0 = left/top, 1 = right/bottom).
+	image: a png from this folder (no extension). color: the tint, as RRGGBB.
+
+	A layout is picked by its position name:
+	  full    no extra buttons, lanes use the whole screen
+	  lower   no extra buttons, lanes only on the lower part (Hitbox Position: Bottom)
+	  bottom  extra buttons in a row under the lanes
+	  top     extra buttons in a row above the lanes
+	  middle  extra buttons stacked in a 5th column between the lanes (like 5K)
+
+	<extras> is the area the extra buttons share. They are split evenly,
+	in a row or in a column, with a small gap between them.
+-->
+<hitbox>
+	<layout position="full">
+		<lane id="left"  image="lane" color="C24B99" x="0"    y="0" width="0.25" height="1"/>
+		<lane id="down"  image="lane" color="00FFFF" x="0.25" y="0" width="0.25" height="1"/>
+		<lane id="up"    image="lane" color="12FA05" x="0.5"  y="0" width="0.25" height="1"/>
+		<lane id="right" image="lane" color="F9393F" x="0.75" y="0" width="0.25" height="1"/>
+	</layout>
+
+	<layout position="lower">
+		<lane id="left"  image="lane" color="C24B99" x="0"    y="0.38" width="0.25" height="0.62"/>
+		<lane id="down"  image="lane" color="00FFFF" x="0.25" y="0.38" width="0.25" height="0.62"/>
+		<lane id="up"    image="lane" color="12FA05" x="0.5"  y="0.38" width="0.25" height="0.62"/>
+		<lane id="right" image="lane" color="F9393F" x="0.75" y="0.38" width="0.25" height="0.62"/>
+	</layout>
+
+	<layout position="bottom">
+		<lane id="left"  image="lane" color="C24B99" x="0"    y="0" width="0.25" height="0.8"/>
+		<lane id="down"  image="lane" color="00FFFF" x="0.25" y="0" width="0.25" height="0.8"/>
+		<lane id="up"    image="lane" color="12FA05" x="0.5"  y="0" width="0.25" height="0.8"/>
+		<lane id="right" image="lane" color="F9393F" x="0.75" y="0" width="0.25" height="0.8"/>
+		<extras image="extra" color="D29922" x="0" y="0.8" width="1" height="0.2" direction="row" gap="0.006"/>
+	</layout>
+
+	<layout position="top">
+		<lane id="left"  image="lane" color="C24B99" x="0"    y="0.2" width="0.25" height="0.8"/>
+		<lane id="down"  image="lane" color="00FFFF" x="0.25" y="0.2" width="0.25" height="0.8"/>
+		<lane id="up"    image="lane" color="12FA05" x="0.5"  y="0.2" width="0.25" height="0.8"/>
+		<lane id="right" image="lane" color="F9393F" x="0.75" y="0.2" width="0.25" height="0.8"/>
+		<extras image="extra" color="D29922" x="0" y="0" width="1" height="0.2" direction="row" gap="0.006"/>
+	</layout>
+
+	<layout position="middle">
+		<lane id="left"  image="lane" color="C24B99" x="0"   y="0" width="0.2" height="1"/>
+		<lane id="down"  image="lane" color="00FFFF" x="0.2" y="0" width="0.2" height="1"/>
+		<lane id="up"    image="lane" color="12FA05" x="0.6" y="0" width="0.2" height="1"/>
+		<lane id="right" image="lane" color="F9393F" x="0.8" y="0" width="0.2" height="1"/>
+		<extras image="extra" color="D29922" x="0.4" y="0" width="0.2" height="1" direction="column" gap="0.01"/>
+	</layout>
+</hitbox>

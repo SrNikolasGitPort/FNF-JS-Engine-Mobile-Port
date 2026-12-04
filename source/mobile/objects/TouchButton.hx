@@ -114,7 +114,7 @@ class TouchButton extends FlxSprite
 		if (caption != null && visible)
 		{
 			caption.cameras = cameras;
-			caption.alpha = Math.min(1, alpha + 0.25);
+			caption.alpha = alpha <= 0 ? 0 : Math.min(1, alpha + 0.25);
 			caption.x = x + (width - caption.width) * .5;
 			caption.y = captionAbove ? y - caption.height + 4 : y + (height - caption.height) * .5;
 			caption.draw();

@@ -7,12 +7,15 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	//Mobile Settings
 	public static var mobilePadAlpha:Float = 0.6; // menu pad opacity
 	public static var hitboxAlpha:Float = 0.35; // hitbox opacity
-	public static var hitboxStyle:String = 'Gradient'; // Gradient / Flat / Outline
 	public static var hitboxPosition:String = 'Full'; // Full / Bottom
 	public static var hideHitboxHints:Bool = false; // lanes still work, just not drawn
-	public static var mobileVibration:Bool = false; // vibrate on press
 	public static var screensaver:Bool = false; // let the screen turn off
-	public static var mobileExtraButtons:Bool = false; // Bot Energy button
+	public static var extraButtons:Int = 0; // 0 to 4 extra hitbox buttons
+	public static var extraPosition:String = 'Bottom'; // Bottom / Top / Middle
+	public static var extraKey1:String = 'Space';
+	public static var extraKey2:String = 'Ctrl';
+	public static var extraKey3:String = 'Shift';
+	public static var extraKey4:String = 'Enter';
 	public static var mobileScaleMode:String = 'Ratio'; // Ratio / Full Screen / Stretched
 
 	//Gameplay Settings
@@ -346,7 +349,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			FlxG.save.flush();
 		}
 		// 32-bit phones run out of memory easily, so lighter defaults (applied once)
-		#if mobile lime.system.System.allowScreenTimeout = screensaver; #end
+		mobile.backend.ScreenTimeout.apply();
 
 		if (FlxG.save.data.lowMemoryApplied != true)
 		{
