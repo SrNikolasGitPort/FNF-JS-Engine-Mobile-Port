@@ -21,7 +21,7 @@ class GameRendererSettingsSubState extends BaseOptionsMenu
     rpcTitle = 'Game Renderer Settings Menu'; // for Discord Rich Presence
 
     final option:Option = new Option('Video Rendering Mode', // Name
-      #if windows 'If checked, the game will render songs you play to an MP4.\nThey will be located in a folder inside assets called gameRenders.' #else 'If checked, the game will render each frame as a screenshot into a folder. They can then be rendered into MP4s using FFmpeg.\nThey are located in a folder called gameRenders.' #end,
+      #if windows 'If checked, the game will render songs you play to an MP4.\nThey will be located in a folder inside assets called gameRenders.' #elseif mobile 'If checked, the songs you play are saved as a video (.avi, without sound).\nThey go to the Movies/JS Engine folder.' #else 'If checked, the game will render each frame as a screenshot into a folder. They can then be rendered into MP4s using FFmpeg.\nThey are located in a folder called gameRenders.' #end,
       'ffmpegMode', 'bool', false);
     addOption(option);
 
@@ -42,6 +42,7 @@ class GameRendererSettingsSubState extends BaseOptionsMenu
       'If checked, the framerate will be uncapped while rendering a song.\nNOTE: This does not affect the video framerate!', 'unlockFPS', 'bool', false);
     addOption(option);
 
+    #if !mobile
     final option:Option = new Option('Video Bitrate: ', "Use this option to set your video's bitrate!", 'renderBitrate', 'float', 5.00);
     addOption(option);
 
@@ -55,6 +56,7 @@ class GameRendererSettingsSubState extends BaseOptionsMenu
     final option:Option = new Option('Video Encoder: ', "Which video encoder would you like?\nThey all have differences like rendering speed, quality, etc.",
       'vidEncoder', 'string', 'libx264', ['libx264', 'libx264rgb', 'libx265', 'libxvid', 'libsvtav1', 'mpeg2video']);
     addOption(option);
+    #end
 
     // I doubt this'd work on mobile (atleast for now I guess)
     #if hxnativefiledialog
