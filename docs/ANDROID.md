@@ -29,15 +29,20 @@ Every screen only shows the buttons it uses, with a caption on each one.
 | Option | What it does |
 |---|---|
 | Screen | **Ratio**: normal 16:9, black bars on wide phones. **Full Screen**: same picture, HUD and menus in the same place as Ratio, but the scenery (stage / menu background) fills the bars, so there are no black bars and nothing is zoomed or cut. **Stretched**: distorts the picture to fill the display |
-| Pad Opacity | how visible the menu buttons are |
+| Pad Opacity | how visible the menu buttons are (0% = invisible but still working) |
 | Hitbox Opacity | how visible the lanes are (0% = invisible but still working) |
-| Hitbox Style | Gradient / Flat / Outline |
 | Hitbox Position | Full height or Bottom only |
 | Hide Hitbox Hints | never draw the lanes (they keep working) |
-| Extra Button | Bot Energy button during songs |
-| Vibration | short vibration on every press |
+| Extra Buttons | 0 to 4 flat buttons next to the lanes. Each one types a keyboard key (Space, Ctrl, Shift...) for mods that need it |
+| Extra Buttons Position | **Bottom** (row under the lanes), **Top** (row above) or **Middle** (a fifth column between the lanes, like 5K) |
+| Extra Button 1-4 Key | the key each extra button presses |
+| Allow Phone Screensaver | lets the screen turn off while the game is open |
 
-A small hitbox preview is shown in the top-right corner while you change the options.
+With extra buttons the lanes get shorter to make room for them.
+
+## Render Mode
+Options → Game Rendering → Video Rendering Mode saves the song you play as a video, without sound.
+On a phone it is a Motion JPEG `.avi` (no ffmpeg needed), saved in `Movies/JS Engine` (on iOS in the `renders` folder of the game folder). Players like VLC or MX Player open it. JPEG Quality changes the size/quality.
 
 ## Building it yourself
 Run the **Android Build** workflow (Actions tab → *Run workflow*). It builds the APK with both CPU types and, if "publish" is ticked, creates the GitHub Release with only the APK attached.
@@ -90,8 +95,9 @@ Runtime shaders work the same in Lua and in Haxe scripts, on every phone:
 
 Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
 
-## Touch button images
+## Touch button images and hitbox layout
 
-The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z/E, pause, pill and the three hitbox lane styles).
-To change how they look, edit those files or drop files with the same names in `mods/images/mobile/`.
-`pill.png` and the `lane_*.png` files are white on purpose, the game tints them.
+The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, pause, pill, `lane.png` and `extra.png`).
+Where the lanes and extra buttons go is written in `assets/preload/images/mobile/hitbox.xml` (fractions of the screen, one `<layout>` per position).
+To change them, edit those files or drop files with the same names in `mods/images/mobile/`.
+`pill.png`, `lane.png` and `extra.png` are white on purpose, the game tints them.
