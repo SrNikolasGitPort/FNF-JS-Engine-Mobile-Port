@@ -35,6 +35,17 @@ class StorageUtil
 		#end
 	}
 
+	// Where Render Mode saves its videos. On Android this is the public Movies folder, so a file manager
+	// or a video player can find them (the game folder itself is hidden).
+	public static function renderDirectory():String
+	{
+		#if android
+		return hasAccess() ? '/storage/emulated/0/Movies/JS Engine/' : directory + 'renders/';
+		#else
+		return directory + 'renders/';
+		#end
+	}
+
 	// true when the shared storage can be written
 	public static function hasAccess():Bool
 	{

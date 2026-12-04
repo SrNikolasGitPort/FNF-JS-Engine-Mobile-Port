@@ -6126,10 +6126,18 @@ class PlayState extends MusicBeatState
 	var curLightEvent:Int = -1;
 
 	public static var process:Process;
+	#if mobile
+	static var avi:mobile.backend.AviWriter;
+	static var aviPath:String;
+	#end
 	var ffmpegExists:Bool = false;
 
 	private function initRender(renderPath:String = "assets/gameRenders/", ?prefixName:String = null):Void
 	{
+		#if mobile
+		// the default path is inside the game folder, which is hidden on a phone
+		if (renderPath.startsWith('assets/')) renderPath = mobile.backend.StorageUtil.renderDirectory();
+		#end
 		#if windows
 		if (!FileSystem.exists('ffmpeg.exe'))
 		{
@@ -6159,10 +6167,17 @@ class PlayState extends MusicBeatState
 		ffmpegExists = true;
 
 		var fileName = '$renderPath$prefixName';
-		if(FileSystem.exists(fileName + '.mp4')) {
+		if(FileSystem.exists(fileName + #if mobile '.avi' #else '.mp4' #end)) {
 			trace ('Duplicate video found! Adding anti-dupe...');
       fileName += '-' + DateUtils.cleanedDate;
     }
+
+		#if mobile
+		// no ffmpeg on a phone: the frames go into a Motion JPEG .avi, which is created with the first frame
+		aviPath = fileName + '.avi';
+		FlxG.autoPause = false;
+		return;
+		#end
 
 		try{
 			process = new Process('ffmpeg', ['-v', 'quiet', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', lime.app.Application.current.window.width + 'x' + lime.app.Application.current.window.height, '-r', Std.string(targetFPS), '-i', '-', '-c:v', ClientPrefs.vidEncoder, '-b', Std.string(ClientPrefs.renderBitrate * 1000000), fileName + '.mp4']);
@@ -6177,6 +6192,23 @@ class PlayState extends MusicBeatState
 	var bytes = null;
 	private function pipeFrame():Void
 	{
+		#if mobile
+		if (avi == null && aviPath == null) return;
+		final frame = lime.app.Application.current.window.readPixels(new lime.math.Rectangle(FlxG.scaleMode.offset.x, FlxG.scaleMode.offset.y, FlxG.scaleMode.gameSize.x, FlxG.scaleMode.gameSize.y));
+		if (frame == null) return;
+		if (avi == null)
+		{
+			try avi = new mobile.backend.AviWriter(aviPath, frame.width, frame.height, Std.int(targetFPS))
+			catch (e:Dynamic)
+			{
+				trace('Could not create the video file: ' + e);
+				aviPath = null;
+				return;
+			}
+		}
+		avi.addFrame(frame.encode(lime.graphics.ImageFileFormat.JPEG, ClientPrefs.quality));
+		return;
+		#end
 		if (!ffmpegExists || process == null)
 		return;
 
@@ -6187,6 +6219,16 @@ class PlayState extends MusicBeatState
 
 	public static function stopRender():Void
 	{
+		#if mobile
+		if (aviPath != null)
+		{
+			if (avi != null) avi.close();
+			avi = null;
+			aviPath = null;
+			FlxG.autoPause = ClientPrefs.autoPause;
+		}
+		return;
+		#end
 		if (!ClientPrefs.ffmpegMode || process == null)
 			return;
 
