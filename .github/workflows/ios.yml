@@ -107,3 +107,4 @@ jobs:
 # rerun 9
 
 # rebuild with the png buttons
+# rebuild: hitbox.xml, extra buttons, render mode
