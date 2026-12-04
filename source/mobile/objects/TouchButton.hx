@@ -54,18 +54,27 @@ class TouchButton extends FlxSprite
 		this.id = id;
 		loadGraphic(graphic);
 		if (w > 0 && h > 0)
+			fit(w, h);
+		else
 		{
-			setGraphicSize(w, h);
-			updateHitbox();
+			baseX = scale.x;
+			baseY = scale.y;
 		}
-		baseX = scale.x;
-		baseY = scale.y;
 		scrollFactor.set();
 		moves = false;
 		immovable = true;
 		alpha = idleAlpha;
 		antialiasing = true;
 		MobileInput.register(this);
+	}
+
+	// Scales the sprite to w x h game pixels and keeps that as its normal size (the pressed scale is relative to it).
+	public function fit(w:Int, h:Int):Void
+	{
+		setGraphicSize(w, h);
+		updateHitbox();
+		baseX = scale.x;
+		baseY = scale.y;
 	}
 
 	public inline function containsView(px:Float, py:Float):Bool

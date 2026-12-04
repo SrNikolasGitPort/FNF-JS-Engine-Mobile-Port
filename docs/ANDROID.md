@@ -33,6 +33,7 @@ Every screen only shows the buttons it uses, with a caption on each one.
 | Hitbox Opacity | how visible the lanes are (0% = invisible but still working) |
 | Hitbox Position | Full height or Bottom only |
 | Hide Hitbox Hints | never draw the lanes (they keep working) |
+| Hide Pause Button | removes the pause button, pause with the Back button or gesture of the phone |
 | Extra Buttons | 0 to 4 flat buttons next to the lanes. Each one types a keyboard key (Space, Ctrl, Shift...) for mods that need it |
 | Extra Buttons Position | **Bottom** (row under the lanes), **Top** (row above) or **Middle** (a fifth column between the lanes, like 5K) |
 | Extra Button 1-4 Key | the key each extra button presses |
@@ -97,7 +98,9 @@ Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
 
 ## Touch button images and hitbox layout
 
-The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, pause, pill, `lane.png` and `extra.png`).
+The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, pill, `lane.png`, `extra.png` and the pause button sheet `pauseButton.png` / `pauseButton.xml`).
 Where the lanes and extra buttons go is written in `assets/preload/images/mobile/hitbox.xml` (fractions of the screen, one `<layout>` per position).
 To change them, edit those files or drop files with the same names in `mods/images/mobile/`.
 `pill.png`, `lane.png` and `extra.png` are white on purpose, the game tints them.
+
+The pause button and the circle behind it (`pauseButton.*`, `pauseCircle.png`) are the ones from Friday Night Funkin' by The Funkin' Crew.

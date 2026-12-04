@@ -5,11 +5,6 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.keyboard.FlxKey;
 import mobile.MobileControls;
 import mobile.MobileInput;
-import openfl.utils.Assets as OpenFlAssets;
-#if sys
-import sys.FileSystem;
-import sys.io.File;
-#end
 
 // Gameplay controls: four lanes that act like the four arrow keys, plus up to four extra buttons that
 // press a keyboard key (Space, Ctrl... for mods).
@@ -33,7 +28,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 	public var lanes(default, null):Array<TouchButton> = [];
 	public var extras(default, null):Array<TouchButton> = [];
-	public var pauseButton(default, null):TouchButton;
+	public var pauseButton(default, null):PauseButton; // null when the Hide Pause Button option is on
 
 	final laneAlpha:Float;
 	final hideHints:Bool;
@@ -44,7 +39,8 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 	// position:   where the extra buttons go: Bottom, Top or Middle
 	// lowerOnly:  lanes only on the lower part of the screen (only used without extra buttons)
 	// hideHints:  never draw the lanes, they keep working
-	public function new(alpha:Float, extraCount:Int, position:String, lowerOnly:Bool, hideHints:Bool)
+	// withPause:  false leaves the pause button out (the phone's Back gesture still pauses)
+	public function new(alpha:Float, extraCount:Int, position:String, lowerOnly:Bool, hideHints:Bool, withPause:Bool)
 	{
 		super();
 		laneAlpha = alpha;
@@ -54,26 +50,17 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		final name = extraCount == 0 ? (lowerOnly ? 'lower' : 'full') : position.toLowerCase();
 		build(findLayout(name), extraCount);
 
-		pauseButton = new TouchButton(MobileControls.viewW - 96 - 14, 14, PAUSE, MobileImages.pause(), 96, 96);
-		pauseButton.priority = 10;
-		pauseButton.exclusive = true;
-		pauseButton.hitPadding = 14;
-		pauseButton.pressedScale = 0.9;
-		pauseButton.setIdleAlpha(0.75);
-		add(pauseButton);
+		if (withPause)
+		{
+			pauseButton = new PauseButton(0, 14);
+			pauseButton.x = MobileControls.viewW - pauseButton.width - 35;
+			add(pauseButton);
+		}
 	}
 
 	static function readLayouts():Null<Xml>
 	{
-		final file = Paths.getPath('images/mobile/hitbox.xml', TEXT, null, true);
-		var text:String = null;
-		#if MODS_ALLOWED
-		if (FileSystem.exists(file))
-			text = File.getContent(file);
-		else
-		#end
-		if (OpenFlAssets.exists(file))
-			text = OpenFlAssets.getText(file);
+		final text = MobileImages.readText('hitbox.xml');
 		if (text == null)
 			return null;
 		try
@@ -204,11 +191,13 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		return KEYS[i < 0 ? 0 : i];
 	}
 
-	// Puts the pause button in the right black bar. The button is 96 px wide, so the bar needs at least SIDE_MIN px.
+	// Puts the pause button in the right black bar. The button is about 100 px wide, so the bar needs at least SIDE_MIN px.
 	public function moveToBars(right:FlxCamera, barWidth:Float):Void
 	{
+		if (pauseButton == null)
+			return;
 		pauseButton.cameras = [right];
-		pauseButton.setPosition(Math.floor((barWidth - 96) / 2), 14);
+		pauseButton.setPosition(Math.floor((barWidth - pauseButton.width) / 2), 14);
 	}
 
 	public function setActive(value:Bool):Void

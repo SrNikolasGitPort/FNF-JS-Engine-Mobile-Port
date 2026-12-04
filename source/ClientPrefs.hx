@@ -9,6 +9,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var hitboxAlpha:Float = 0.35; // hitbox opacity
 	public static var hitboxPosition:String = 'Full'; // Full / Bottom
 	public static var hideHitboxHints:Bool = false; // lanes still work, just not drawn
+	public static var hidePauseButton:Bool = false; // pause with the Back button only
 	public static var screensaver:Bool = false; // let the screen turn off
 	public static var extraButtons:Int = 0; // 0 to 4 extra hitbox buttons
 	public static var extraPosition:String = 'Bottom'; // Bottom / Top / Middle
