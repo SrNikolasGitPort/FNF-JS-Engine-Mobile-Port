@@ -172,13 +172,13 @@ class MobileControls
 		if (withHitbox)
 		{
 			hitbox = new Hitbox(ClientPrefs.hitboxAlpha, ClientPrefs.extraButtons, ClientPrefs.extraPosition, ClientPrefs.hitboxPosition == 'Bottom',
-				ClientPrefs.hideHitboxHints);
+				ClientPrefs.hideHitboxHints, !ClientPrefs.hidePauseButton || Std.isOfType(state, editors.EditorPlayState));
 			hitbox.assignCamera(camera);
 			if (rightBar != null)
 				hitbox.moveToBars(rightBar, bar);
 			state.add(hitbox);
 			// the chart editor's test play ends with Esc, not with the pause control
-			if (Std.isOfType(state, editors.EditorPlayState))
+			if (hitbox.pauseButton != null && Std.isOfType(state, editors.EditorPlayState))
 				MobileInput.bindKey(hitbox.pauseButton, flixel.input.keyboard.FlxKey.ESCAPE);
 		}
 

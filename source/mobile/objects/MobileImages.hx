@@ -2,6 +2,7 @@ package mobile.objects;
 
 import flixel.FlxG;
 import flixel.graphics.FlxGraphic;
+import flixel.graphics.frames.FlxAtlasFrames;
 import openfl.display.BitmapData;
 import openfl.utils.Assets as OpenFlAssets;
 #if sys
@@ -17,6 +18,7 @@ import sys.FileSystem;
 class MobileImages
 {
 	static final store:Map<String, FlxGraphic> = [];
+	static final atlases:Map<String, FlxAtlasFrames> = [];
 
 	// dir: 0 = up, 1 = down, 2 = left, 3 = right
 	public static function arrow(dir:Int):FlxGraphic
@@ -29,12 +31,40 @@ class MobileImages
 	public static function pill():FlxGraphic
 		return load('pill');
 
-	public static function pause():FlxGraphic
-		return load('pause');
+	// the Funkin' pause button sheet (pauseButton.png + pauseButton.xml) and the circle behind it
+	public static function pauseAtlas():FlxAtlasFrames
+	{
+		final old = atlases.get('pauseButton');
+		if (old != null && old.parent != null && !old.parent.isDestroyed)
+			return old;
+		final xml = readText('pauseButton.xml');
+		if (xml == null)
+		{
+			trace('pauseButton.xml not found');
+			return null;
+		}
+		final atlas = FlxAtlasFrames.fromSparrow(load('pauseButton'), xml);
+		atlases.set('pauseButton', atlas);
+		return atlas;
+	}
+
+	public static function pauseCircle():FlxGraphic
+		return load('pauseCircle');
 
 	// any image from images/mobile, without the extension (used by hitbox.xml)
 	public static function get(name:String):FlxGraphic
 		return load(name);
+
+	// text file from images/mobile (mods first), null when it does not exist
+	public static function readText(file:String):Null<String>
+	{
+		final path = Paths.getPath('images/mobile/$file', TEXT, null, true);
+		#if MODS_ALLOWED
+		if (FileSystem.exists(path))
+			return sys.io.File.getContent(path);
+		#end
+		return OpenFlAssets.exists(path) ? OpenFlAssets.getText(path) : null;
+	}
 
 	static function load(name:String):FlxGraphic
 	{

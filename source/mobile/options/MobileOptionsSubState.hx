@@ -50,6 +50,10 @@ class MobileOptionsSubState extends BaseOptionsMenu
 			'bool', false);
 		addOption(option);
 
+		option = new Option('Hide Pause Button', 'Takes the pause button off the screen during songs.\nYou can still pause with the Back button or gesture of your phone.', 'hidePauseButton',
+			'bool', false);
+		addOption(option);
+
 		option = new Option('Extra Buttons:', 'Flat buttons next to the lanes, for mods that need keys like Space.\nThe lanes get smaller to make room for them.', 'extraButtons', 'int', 0);
 		option.minValue = 0;
 		option.maxValue = 4;
