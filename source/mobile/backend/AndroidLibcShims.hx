@@ -1,8 +1,5 @@
 package mobile.backend;
 
-// The prebuilt 32-bit LuaJIT library calls fseeko64/ftello64, which Android's libc only exports from API 24.
-// This project supports Android 6 (API 23), so the two functions are provided here for the 32-bit build
-// (on 64-bit off_t is already 64 bits and the system has them). 32-bit long is enough for Lua's io library.
 #if (android && cpp)
 @:cppFileCode('
 #include <stdio.h>
@@ -20,6 +17,5 @@ off64_t ftello64(FILE* file) { return (off64_t)ftell(file); }
 #end
 class AndroidLibcShims
 {
-	// Referencing this from startup keeps the class (and the C++ above) in the build.
 	public static function init():Void {}
 }

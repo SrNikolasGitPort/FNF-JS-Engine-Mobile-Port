@@ -5,7 +5,6 @@ import mobile.objects.Hitbox;
 import options.BaseOptionsMenu;
 import options.Option;
 
-// "Mobile Options": everything about the touch controls.
 class MobileOptionsSubState extends BaseOptionsMenu
 {
 	public function new()

@@ -3031,6 +3031,8 @@ class PlayState extends MusicBeatState
 				}
 			}
 		}
+		else if (usingBotEnergy)
+			usingBotEnergy = false; // never stay stuck with the bot on (a miss would not hurt anymore)
 
 		if (botEnergy > 0.2 && botEnergy < 1.8) energyBar.color = energyTxt.color = 0xFF0094FF;
 		if (botEnergy < 0.2) energyBar.color = energyTxt.color = 0xFFC60000;
@@ -6196,6 +6198,7 @@ class PlayState extends MusicBeatState
 		if (avi == null && aviPath == null) return;
 		final frame = lime.app.Application.current.window.readPixels(new lime.math.Rectangle(FlxG.scaleMode.offset.x, FlxG.scaleMode.offset.y, FlxG.scaleMode.gameSize.x, FlxG.scaleMode.gameSize.y));
 		if (frame == null) return;
+		if (frame.height > 720) frame.resize(Std.int(frame.width * 720 / frame.height), 720); // phones cannot encode full resolution frames fast enough
 		if (avi == null)
 		{
 			try avi = new mobile.backend.AviWriter(aviPath, frame.width, frame.height, Std.int(targetFPS))

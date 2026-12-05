@@ -6,7 +6,6 @@ import flixel.input.keyboard.FlxKey;
 import mobile.MobileControls;
 import mobile.MobileInput;
 
-// One key of a KeyPad: caption, key, and whether a tap latches it (modifier keys).
 typedef KeySpec =
 {
 	var label:String;
@@ -14,15 +13,8 @@ typedef KeySpec =
 	@:optional var sticky:Bool;
 }
 
-// A grid of small on-screen keyboard keys for the editors.
-//
-// The editors were written for a keyboard (Space, W/A/S/D, Ctrl, Shift, Esc...). Every button here
-// types the real key through MobileInput, so the editors work with touch without being rewritten.
-// Ctrl / Shift / Alt are "sticky": tap once to hold, tap again to release.
-// A small tab at the bottom hides/shows the whole grid so it never gets in the way.
 class KeyPad extends FlxTypedGroup<TouchButton>
 {
-	// Stays collapsed/expanded across editors for the whole session.
 	static var collapsed:Bool = false;
 
 	static inline var KEY_W:Int = 82;
@@ -38,7 +30,6 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	static function k(label:String, key:FlxKey, sticky:Bool = false):KeySpec
 		return {label: label, key: key, sticky: sticky};
 
-	// Key layout of the editor class name, or null when it has none.
 	public static function presetFor(name:String):Null<Array<KeySpec>>
 	{
 		final arrows = [k('Up', UP), k('Dn', DOWN), k('Lt', LEFT), k('Rt', RIGHT)];
@@ -81,11 +72,10 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	{
 		super();
 
-		// bottom-right block, filled from the bottom up, 7 keys per row
 		final perRow = 7;
 		final rows = Math.ceil(spec.length / perRow);
 		final x0 = MobileControls.viewW - 10 - perRow * (KEY_W + KEY_GAP) + KEY_GAP;
-		final y0 = MobileControls.viewH - 10 - KEY_H - 52; // leaves room for the tab below
+		final y0 = MobileControls.viewH - 10 - KEY_H - 52;
 		for (i in 0...spec.length)
 		{
 			final col = i % perRow;
@@ -135,11 +125,10 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			b.visible = !collapsed && enabled;
 			b.touchEnabled = !collapsed && enabled;
 			if (collapsed && b.latched)
-				MobileInput.releaseAll(); // a hidden Ctrl/Shift must not stay held
+				MobileInput.releaseAll();
 		}
 	}
 
-	// Used when a substate (or anything else) takes over the screen.
 	public function setActive(value:Bool):Void
 	{
 		enabled = value;

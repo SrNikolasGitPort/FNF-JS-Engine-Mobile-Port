@@ -44,8 +44,6 @@ class MusicBeatState extends FlxUIState
 		return value;
 	}
 	#if mobile
-	// On-screen buttons this state shows (menus: D-pad + A + B by default).
-	// Set it in the constructor, before the state is created, to change the layout or hide the pad.
 	public var mobilePadMode:PadMode = PadMode.FULL;
 
 	/** True for states that play a song: shows the hitbox lanes instead of the pad. */

@@ -393,3 +393,4 @@ class VisualsUISubState extends BaseOptionsMenu
     if (Main.fpsVar != null) Main.fpsVar.updateText(); // force update the text
   }
 }
+

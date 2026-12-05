@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Buttons of the menu pad. x, y and size are in game pixels (the game is 1280x720).
+	image: a png from this folder (no extension). Every button is a square.
+	Which buttons show up in each menu is decided by the code, this file only says where they are.
+-->
+<pad>
+	<button id="up"      image="arrow_up"      x="136"  y="368" size="108"/>
+	<button id="down"    image="arrow_down"    x="136"  y="584" size="108"/>
+	<button id="left"    image="arrow_left"    x="28"   y="476" size="108"/>
+	<button id="right"   image="arrow_right"   x="244"  y="476" size="108"/>
+	<button id="a"       image="button_a"      x="1140" y="580" size="112"/>
+	<button id="b"       image="button_b"      x="1016" y="580" size="112"/>
+	<button id="y"       image="button_y"      x="1140" y="456" size="112"/>
+	<button id="x"       image="button_x"      x="1016" y="456" size="112"/>
+	<button id="c"       image="button_c"      x="1140" y="332" size="112"/>
+	<button id="z"       image="button_z"      x="1016" y="332" size="112"/>
+	<button id="editors" image="button_editors" x="1016" y="456" size="112"/>
+</pad>

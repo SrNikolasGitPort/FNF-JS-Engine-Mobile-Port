@@ -8,11 +8,6 @@ import flixel.util.FlxColor;
 import mobile.backend.AssetExtractor;
 import mobile.backend.StorageUtil;
 
-// First state on phones. Copies the game files out of the APK when needed (first launch / new build),
-// shows progress, then hands over to the normal InitState.
-//
-// It only uses code-drawn graphics and flixel's built-in font, since the assets it is preparing
-// are not available as files yet.
 class MobileInitState extends FlxState
 {
 	var extractor:AssetExtractor;
@@ -20,7 +15,7 @@ class MobileInitState extends FlxState
 	var barBack:FlxSprite;
 	var title:FlxText;
 	var info:FlxText;
-	var skipFrames:Int = 2; // let one frame draw before the heavy work starts
+	var skipFrames:Int = 2;
 	var waitingForAccess:Bool = false;
 	var failed:Bool = false;
 	var accessTimer:Float = 0;
@@ -95,7 +90,6 @@ class MobileInitState extends FlxState
 
 		if (extractor == null)
 		{
-			// setup failed (full disk, ...): a tap tries again instead of leaving only "force close"
 			if (failed && FlxG.touches.justStarted().length > 0)
 				FlxG.switchState(() -> new MobileInitState());
 			return;

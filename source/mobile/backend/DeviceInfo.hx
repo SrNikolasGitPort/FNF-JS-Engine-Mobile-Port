@@ -1,9 +1,7 @@
 package mobile.backend;
 
-// Small facts about the phone that the memory / performance defaults depend on.
 class DeviceInfo
 {
-	// true on a 32-bit build (armv7): only ~2-3 GB of address space, so big songs / stages can run out of memory.
 	public static var is32Bit(get, never):Bool;
 
 	static var _bits:Int = 0;

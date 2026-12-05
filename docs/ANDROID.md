@@ -98,9 +98,9 @@ Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
 
 ## Touch button images and hitbox layout
 
-The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, pill, `lane.png`, `extra.png` and the pause button sheet `pauseButton.png` / `pauseButton.xml`).
-Where the lanes and extra buttons go is written in `assets/preload/images/mobile/hitbox.xml` (fractions of the screen, one `<layout>` per position).
+The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, the editors button, `lane.png` and the pause button sheet `pauseButton.png` / `pauseButton.xml`).
+Where the lanes and extra buttons go is written in `hitbox.xml` (fractions of the screen, one `<layout>` per position), and the menu buttons in `pad.xml` (game pixels). Extra buttons use the same image as the lanes.
 To change them, edit those files or drop files with the same names in `mods/images/mobile/`.
-`pill.png`, `lane.png` and `extra.png` are white on purpose, the game tints them.
+`pill.png` and `lane.png` are white on purpose, the game tints them.
 
 The pause button and the circle behind it (`pauseButton.*`, `pauseCircle.png`) are the ones from Friday Night Funkin' by The Funkin' Crew.

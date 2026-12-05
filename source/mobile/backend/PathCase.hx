@@ -3,18 +3,11 @@ package mobile.backend;
 import haxe.io.Path;
 import sys.FileSystem;
 
-// Case-insensitive file lookup for Android.
-//
-// Windows (where most mods are made) does not care about upper/lower case in file names, Android does:
-// images/Bf.png is not images/bf.png. A mod that works on a computer because of that would show missing
-// images, silent scripts or a song that does not start. resolve finds the real file when the exact name is not there.
 class PathCase
 {
-	// directory -> (lower-case name -> real name). Rebuilt after every state switch.
 	static final listings:Map<String, Map<String, String>> = [];
 	static var hooked:Bool = false;
 
-	// Returns path if it exists, the same path with the right capitalisation if only that exists, or null.
 	public static function resolve(path:String):Null<String>
 	{
 		if (FileSystem.exists(path))
@@ -26,7 +19,6 @@ class PathCase
 			FlxG.signals.postStateSwitch.add(clear);
 		}
 
-		// walk from the start of the mods folder: everything before it is known to exist with exact case
 		final root = StorageUtil.directory;
 		var current:String;
 		var rest:String;

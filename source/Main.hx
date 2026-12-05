@@ -199,4 +199,4 @@ class Main extends Sprite
   {
     fpsVar.textColor = color;
   }
-}
+}

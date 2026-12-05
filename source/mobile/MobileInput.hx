@@ -5,8 +5,6 @@ import flixel.input.FlxInput;
 import flixel.input.IFlxInputManager;
 import mobile.objects.TouchButton;
 
-// Every virtual button the touch layer can report.
-// The first block is the D-pad / face buttons used in menus, the second block is gameplay.
 enum abstract MobileButtonID(Int) from Int to Int
 {
 	var UP = 0;
@@ -28,28 +26,22 @@ enum abstract MobileButtonID(Int) from Int to Int
 	var TOTAL = 16;
 }
 
-// Turns raw touches into one FlxInput per virtual button.
-//
-// It is registered in FlxG.inputs, so it is polled right before the state updates.
-// That keeps justPressed frame-accurate (no extra latency for rhythm input) and lets
-// Controls read the buttons like any other input device.
-//
-// Touches are checked against every registered TouchButton, so a finger that slides from one
-// hitbox lane to the next releases the old lane and presses the new one, and several fingers
-// can hold several lanes at the same time.
 class MobileInput implements IFlxInputManager
 {
 	public static var instance(default, null):MobileInput;
 
 	static final inputs:Array<FlxInput<Int>> = [for (i in 0...(MobileButtonID.TOTAL : Int)) new FlxInput<Int>(i)];
 	static final down:Array<Bool> = [for (i in 0...(MobileButtonID.TOTAL : Int)) false];
-	// ids from here on are handed out by allocId to keyboard-key buttons
 	static var nextId:Int = MobileButtonID.TOTAL;
 	static final keyButtons:Array<TouchButton> = [];
 	static final keysDown:Map<Int, Bool> = [];
 	static final buttons:Array<TouchButton> = [];
 	static final claimed:Array<Bool> = [];
 	static final point:flixel.math.FlxPoint = flixel.math.FlxPoint.get();
+	static final live:Array<Int> = [];
+	static final seenCam:Array<flixel.FlxCamera> = [];
+	static final seenX:Array<Float> = [];
+	static final seenY:Array<Float> = [];
 
 	public static function init():Void
 	{
@@ -57,17 +49,14 @@ class MobileInput implements IFlxInputManager
 			return;
 		instance = new MobileInput();
 		FlxG.inputs.add(instance);
-		// autoPause is off, so a held lane would stay down after the app goes to the background
 		FlxG.signals.focusLost.add(releaseAll);
 		mobile.backend.ScreenTimeout.init();
 
-		// has to run right after the touch manager, otherwise Controls sees the buttons a frame late
 		final list = FlxG.inputs.list;
 		list.remove(instance);
 		final at = list.indexOf(FlxG.touches);
 		list.insert(at >= 0 ? at + 1 : 0, instance);
 
-		// remember touches that began since the last frame, so a very fast tap is not dropped
 		FlxG.stage.addEventListener(openfl.events.TouchEvent.TOUCH_BEGIN, onTouchBegin);
 	}
 
@@ -85,7 +74,6 @@ class MobileInput implements IFlxInputManager
 
 	static final freeIds:Array<Int> = [];
 
-	// Gives an id back (its button was destroyed) so editors that are opened again and again do not grow the tables.
 	public static function freeId(id:Int):Void
 	{
 		if (id >= (MobileButtonID.TOTAL : Int) && !freeIds.contains(id))
@@ -96,7 +84,6 @@ class MobileInput implements IFlxInputManager
 		}
 	}
 
-	// Reserves a new button id (used by key buttons, which are not part of MobileButtonID).
 	public static function allocId():Int
 	{
 		if (freeIds.length > 0)
@@ -107,7 +94,6 @@ class MobileInput implements IFlxInputManager
 		return id;
 	}
 
-	// Makes button type keyCode on the virtual keyboard.
 	public static function bindKey(button:TouchButton, keyCode:Int):Void
 	{
 		button.keyCode = keyCode;
@@ -115,11 +101,10 @@ class MobileInput implements IFlxInputManager
 			keyButtons.push(button);
 	}
 
-	// Sends a real keyboard event, so FlxG.keys (and any text input) sees it like a physical key.
 	static function sendKey(keyCode:Int, isDown:Bool):Void
 	{
 		if (keysDown.exists(keyCode) == isDown)
-			return; // already in that state
+			return;
 		if (isDown)
 			keysDown.set(keyCode, true);
 		else
@@ -130,10 +115,8 @@ class MobileInput implements IFlxInputManager
 
 	static final pendingUp:Array<Int> = [];
 
-	// Editors listen to Esc, not to the Android Back gesture: while this is true, Back types Esc.
 	public static var backIsEscape:Bool = false;
 
-	// Releases every key that a button is holding down (state switch, focus lost...).
 	static function releaseKeys():Void
 	{
 		for (code in [for (c in keysDown.keys()) c])
@@ -147,7 +130,6 @@ class MobileInput implements IFlxInputManager
 		if (buttons.contains(button))
 			return;
 		buttons.push(button);
-		// higher priority first, so exclusive buttons (pause...) can claim touches before the lanes
 		buttons.sort((a, b) -> b.priority - a.priority);
 	}
 
@@ -166,9 +148,6 @@ class MobileInput implements IFlxInputManager
 		}
 	}
 
-	// Buttons that were held when releaseAll() ran. They stay ignored until the finger lifts, otherwise a
-	// touch that is still down would count as a brand new press on the next frame (the Screen option in
-	// Mobile Options kept flipping because of this).
 	static final blocked:Array<Bool> = [];
 
 	public static function releaseAll():Void
@@ -201,7 +180,7 @@ class MobileInput implements IFlxInputManager
 		if (backIsEscape && FlxG.android.justPressed.BACK)
 		{
 			sendKey(flixel.input.keyboard.FlxKey.ESCAPE, true);
-			pendingUp.push(flixel.input.keyboard.FlxKey.ESCAPE); // released on the next frame
+			pendingUp.push(flixel.input.keyboard.FlxKey.ESCAPE);
 		}
 		#end
 
@@ -210,11 +189,27 @@ class MobileInput implements IFlxInputManager
 
 		final touches = FlxG.touches.list;
 		while (claimed.length < touches.length)
+		{
 			claimed.push(false);
+			seenCam.push(null);
+			seenX.push(0);
+			seenY.push(0);
+		}
 		for (i in 0...touches.length)
 			claimed[i] = false;
 
-		if (touches.length > 0)
+		live.resize(0);
+		for (i in 0...touches.length)
+		{
+			final touch = touches[i];
+			if (touch != null && (touch.pressed || touch.justPressed || (touch.justReleased && quickTaps.length > 0 && quickTaps.contains(touch.touchPointID))))
+			{
+				live.push(i);
+				seenCam[i] = null;
+			}
+		}
+
+		if (live.length > 0)
 		{
 			for (button in buttons)
 			{
@@ -222,17 +217,19 @@ class MobileInput implements IFlxInputManager
 					continue;
 
 				final camera = button.camera;
-				for (i in 0...touches.length)
+				for (i in live)
 				{
-					final touch = touches[i];
-					// pressed, just pressed, or a tap that already ended inside this very frame
-					if (touch == null || !(touch.pressed || touch.justPressed || (touch.justReleased && quickTaps.length > 0 && quickTaps.contains(touch.touchPointID))))
-						continue;
 					if (claimed[i] && !button.exclusive)
 						continue;
 
-					touch.getPositionInCameraView(camera, point);
-					if (button.containsView(point.x, point.y))
+					if (seenCam[i] != camera)
+					{
+						touches[i].getPositionInCameraView(camera, point);
+						seenCam[i] = camera;
+						seenX[i] = point.x;
+						seenY[i] = point.y;
+					}
+					if (button.containsView(seenX[i], seenY[i]))
 					{
 						down[button.id] = true;
 						if (button.exclusive)
@@ -257,8 +254,6 @@ class MobileInput implements IFlxInputManager
 				blocked[i] = false;
 		}
 
-		// press()/release() first, update() after: this makes JUST_PRESSED last exactly one frame,
-		// the same way FlxKeyboard behaves.
 		for (i in 0...inputs.length)
 		{
 			final input = inputs[i];

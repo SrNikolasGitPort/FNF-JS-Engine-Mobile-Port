@@ -334,4 +334,4 @@ class Crash extends MusicBeatState
 				FlxG.switchState(MainMenuState.new);
 			}
 		}
-}
+}

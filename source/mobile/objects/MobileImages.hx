@@ -9,29 +9,21 @@ import openfl.utils.Assets as OpenFlAssets;
 import sys.FileSystem;
 #end
 
-// Images for the touch controls. They are normal PNGs in assets/preload/images/mobile,
-// so they can be edited or replaced from a mod (mods/images/mobile/).
-//
-// They are kept here and not in Paths' cache because Paths.clearStoredMemory()
-// would free them in the middle of a song.
 @:access(flixel.system.frontEnds.BitmapFrontEnd)
 class MobileImages
 {
 	static final store:Map<String, FlxGraphic> = [];
 	static final atlases:Map<String, FlxAtlasFrames> = [];
 
-	// dir: 0 = up, 1 = down, 2 = left, 3 = right
 	public static function arrow(dir:Int):FlxGraphic
 		return load('arrow_' + ['up', 'down', 'left', 'right'][dir]);
 
-	// letter: a, b, x, y, c or z
 	public static function button(letter:String):FlxGraphic
 		return load('button_' + letter.toLowerCase());
 
 	public static function pill():FlxGraphic
 		return load('pill');
 
-	// the Funkin' pause button sheet (pauseButton.png + pauseButton.xml) and the circle behind it
 	public static function pauseAtlas():FlxAtlasFrames
 	{
 		final old = atlases.get('pauseButton');
@@ -51,11 +43,9 @@ class MobileImages
 	public static function pauseCircle():FlxGraphic
 		return load('pauseCircle');
 
-	// any image from images/mobile, without the extension (used by hitbox.xml)
 	public static function get(name:String):FlxGraphic
 		return load(name);
 
-	// text file from images/mobile (mods first), null when it does not exist
 	public static function readText(file:String):Null<String>
 	{
 		final path = Paths.getPath('images/mobile/$file', TEXT, null, true);
@@ -83,7 +73,6 @@ class MobileImages
 		if (OpenFlAssets.exists(file, IMAGE))
 			bitmap = OpenFlAssets.getBitmapData(file);
 
-		// a missing file should not take the whole touch layer down
 		if (bitmap == null)
 			bitmap = new BitmapData(64, 64, true, 0xB0FFFFFF);
 

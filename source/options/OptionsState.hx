@@ -77,10 +77,9 @@ class OptionsState extends MusicBeatState
 
   override function create()
   {
-#if mobile
-mobilePadMode = RESETTABLE;
-#end
-    // from the main menu there is nothing big to free, skip the cleanup (Options opens faster)
+    #if mobile
+    mobilePadMode = RESETTABLE;
+    #end
     #if mobile
     if (onPlayState)
     #end
@@ -148,11 +147,14 @@ mobilePadMode = RESETTABLE;
     super.create();
   }
 
-  // subCamera is drawn above the sub menus' camera, hide it while one is open
   override function openSubState(SubState:flixel.FlxSubState)
   {
     if (subCamera != null)
       subCamera.visible = false;
+    #if mobile
+    if (Std.isOfType(SubState, options.NotesSubState))
+      setPad(NOTES);
+    #end
     super.openSubState(SubState);
   }
 
@@ -160,10 +162,22 @@ mobilePadMode = RESETTABLE;
   {
     if (subCamera != null)
       subCamera.visible = true;
+    #if mobile
+    if (mobilePadMode == NOTES)
+      setPad(RESETTABLE);
+    #end
     super.closeSubState();
     ClientPrefs.saveSettings();
     FlxG.mouse.visible = false;
   }
+
+  #if mobile
+  function setPad(mode:mobile.objects.VirtualPad.PadMode)
+  {
+    mobilePadMode = mode;
+    mobile.MobileControls.reload();
+  }
+  #end
 
   override function update(elapsed:Float)
   {

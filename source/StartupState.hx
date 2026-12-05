@@ -14,13 +14,10 @@ class StartupState extends MusicBeatState
 
 	private var vidSprite:VideoSprite = null;
 
-	// true once we are on our way to the title screen, so nothing can switch the state twice
 	var leaving:Bool = false;
 	var introTimer:FlxTimer;
 	var age:Float = 0;
 
-	// Single exit of the intro (end of the animation, end of the video, a tap or ENTER).
-	// Without this a tap could start a second switch, and the old video callbacks started yet another one.
 	function goToTitle():Void
 	{
 		if (leaving)
@@ -36,7 +33,6 @@ class StartupState extends MusicBeatState
 			vidSprite.finishCallback = null;
 			vidSprite.onSkip = null;
 		}
-		// the startup jingle must not keep playing over the title music
 		for (sound in FlxG.sound.list)
 			if (sound != null && sound != FlxG.sound.music)
 				sound.stop();
@@ -89,7 +85,7 @@ class StartupState extends MusicBeatState
 	override public function create():Void
 	{
 		#if mobile
-		mobilePadMode = NONE; // tap anywhere to skip
+		mobilePadMode = NONE;
 		#end
 		if (DateUtils.isChristmas()) //Only triggers if the date is between 12/16 and 12/31
 		{
@@ -112,7 +108,6 @@ class StartupState extends MusicBeatState
 		add(logo);
 
 		skipTxt = new FlxText(16, FlxG.height, 0, #if mobile 'Tap To Skip' #else 'Press ENTER To Skip' #end, 16);
-		// Comic Sans does not exist on phones, the default font would be used there
 		skipTxt.setFormat(#if mobile Paths.font('vcr.ttf') #else "Comic Sans MS Bold" #end, 18, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		skipTxt.borderSize = 1.5;
 		skipTxt.antialiasing = true;
@@ -224,8 +219,6 @@ class StartupState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		age += elapsed;
-		// The tap that closed the storage permission screen could still be seen here, so the first
-		// moments ignore the touch. ENTER always works.
 		final tapped = #if mobile (age > 0.6 && (FlxG.touches.justStarted().length > 0 || controls.BACK)) #else false #end;
 		if (FlxG.keys.justPressed.ENTER || tapped)
 			goToTitle();

@@ -6,11 +6,6 @@ import lime.utils.Assets as LimeAssets;
 import sys.FileSystem;
 import sys.io.File;
 
-// Copies every file of the APK's asset bundle into the game folder, a few files per frame,
-// so the engine's FileSystem based code (Paths, Mods, Lua, charts...) finds them like on desktop.
-//
-// Runs on first launch and again whenever a new build is installed (BuildStamp). Files whose size
-// did not change are skipped, so an update only rewrites what is different. Mods are never deleted.
 @:access(lime.utils.Assets)
 @:access(lime.utils.AssetLibrary)
 class AssetExtractor
@@ -37,7 +32,6 @@ class AssetExtractor
 	static function shouldExtract(id:String):Bool
 		return id.startsWith('assets/') || id.startsWith('mods/') || id.startsWith('plugins/');
 
-	// true when this build has not been extracted yet
 	public static function needed():Bool
 	{
 		try
@@ -49,7 +43,6 @@ class AssetExtractor
 		return true;
 	}
 
-	// Extracts files until budget seconds have passed. Call every frame.
 	public function step(budget:Float = 0.05):Void
 	{
 		if (finished || error != null)
@@ -89,7 +82,6 @@ class AssetExtractor
 
 	static function copy(library:AssetLibrary, id:String):Void
 	{
-		// a file that cannot be read as bytes (embedded / unsupported entry) is skipped, not fatal
 		var bytes:haxe.io.Bytes = null;
 		try
 			bytes = library.getBytes(id)
@@ -98,7 +90,6 @@ class AssetExtractor
 		if (bytes == null)
 			return;
 
-		// unchanged file: nothing to do (same size is not enough: an update can change a value without changing the length)
 		if (FileSystem.exists(id) && FileSystem.stat(id).size == bytes.length)
 		{
 			try
