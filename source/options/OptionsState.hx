@@ -152,7 +152,7 @@ class OptionsState extends MusicBeatState
     if (subCamera != null)
       subCamera.visible = false;
     #if mobile
-    if (Std.isOfType(SubState, options.NotesSubState))
+    if (Std.isOfType(SubState, NotesSubState))
       setPad(NOTES);
     #end
     super.openSubState(SubState);
