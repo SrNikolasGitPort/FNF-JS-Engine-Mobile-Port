@@ -6,20 +6,24 @@ import flixel.input.keyboard.FlxKey;
 import mobile.MobileControls;
 import mobile.MobileInput;
 
+using StringTools;
+
 typedef KeySpec =
 {
-	var label:String;
+	var image:String;
 	var key:Int;
 	@:optional var sticky:Bool;
 }
 
+// Keyboard keys for the editors. Esc is not here: the Back gesture of the phone types it.
 class KeyPad extends FlxTypedGroup<TouchButton>
 {
 	static var collapsed:Bool = false;
 
-	static inline var KEY_W:Int = 82;
-	static inline var KEY_H:Int = 54;
-	static inline var KEY_GAP:Int = 6;
+	static inline var SIZE:Int = 68;
+	static inline var GAP:Int = 6;
+	static inline var MARGIN:Int = 10;
+	static inline var PER_ROW:Int = 6;
 
 	public var keys(default, null):Array<TouchButton> = [];
 
@@ -27,42 +31,39 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	var toggleId:Int;
 	var enabled:Bool = true;
 
-	static function k(label:String, key:FlxKey, sticky:Bool = false):KeySpec
-		return {label: label, key: key, sticky: sticky};
+	static function k(image:String, key:FlxKey, sticky:Bool = false):KeySpec
+		return {image: image.startsWith('arrow_') ? image : 'key_' + image, key: key, sticky: sticky};
 
 	public static function presetFor(name:String):Null<Array<KeySpec>>
 	{
-		final arrows = [k('Up', UP), k('Dn', DOWN), k('Lt', LEFT), k('Rt', RIGHT)];
+		final arrows = [k('arrow_up', UP), k('arrow_down', DOWN), k('arrow_left', LEFT), k('arrow_right', RIGHT)];
 		return switch (name)
 		{
 			case 'editors.ChartingState':
 				[
-					k('Space', SPACE), k('W', W), k('S', S), k('A', A), k('D', D), k('Q', Q), k('E', E),
-					k('R', R), k('Z', Z), k('Tab', TAB), k('Enter', ENTER), k('Esc', ESCAPE), k('[', LBRACKET), k(']', RBRACKET),
-					k('Ctrl', CONTROL, true), k('Shift', SHIFT, true), k('Alt', ALT, true),
-				].concat(arrows);
+					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E),
+					k('enter', ENTER), k('ctrl', CONTROL, true), k('shift', SHIFT, true), k('alt', ALT, true),
+				];
 			case 'editors.CharacterEditorState':
 				[
-					k('Space', SPACE), k('W', W), k('S', S), k('A', A), k('D', D), k('Q', Q), k('E', E),
-					k('R', R), k('T', T), k('I', I), k('J', J), k('K', K), k('L', L), k('F1', F1),
-					k('Esc', ESCAPE), k('Shift', SHIFT, true),
+					k('space', SPACE), k('w', W), k('s', S), k('q', Q), k('e', E), k('r', R), k('t', T),
+					k('i', I), k('j', J), k('k', K), k('l', L), k('shift', SHIFT, true),
 				].concat(arrows);
 			case 'editors.DialogueCharacterEditorState':
 				[
-					k('Space', SPACE), k('W', W), k('S', S), k('A', A), k('D', D), k('Q', Q), k('E', E),
-					k('R', R), k('H', H), k('I', I), k('J', J), k('K', K), k('L', L), k('Enter', ENTER),
-					k('Esc', ESCAPE), k('Shift', SHIFT, true),
+					k('space', SPACE), k('w', W), k('s', S), k('q', Q), k('e', E), k('r', R), k('h', H),
+					k('i', I), k('j', J), k('k', K), k('l', L), k('enter', ENTER), k('shift', SHIFT, true),
 				].concat(arrows);
 			case 'editors.DialogueEditorState':
-				[k('Space', SPACE), k('W', W), k('S', S), k('A', A), k('D', D), k('O', O), k('P', P), k('Enter', ENTER), k('Esc', ESCAPE)];
+				[k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('o', O), k('p', P), k('enter', ENTER)];
 			case 'editors.WeekEditorState':
-				[k('Enter', ENTER), k('Esc', ESCAPE), k('Up', UP), k('Dn', DOWN)];
+				[k('enter', ENTER), k('arrow_up', UP), k('arrow_down', DOWN)];
 			case 'editors.MenuCharacterEditorState':
-				[k('Space', SPACE), k('Enter', ENTER), k('Esc', ESCAPE), k('Shift', SHIFT, true)].concat(arrows);
+				[k('space', SPACE), k('enter', ENTER), k('shift', SHIFT, true)].concat(arrows);
 			case 'editors.NoteSplashDebugState':
 				[
-					k('Space', SPACE), k('W', W), k('S', S), k('A', A), k('D', D), k('Q', Q), k('E', E),
-					k('C', C), k('V', V), k('Enter', ENTER), k('Esc', ESCAPE), k('Ctrl', CONTROL, true), k('Shift', SHIFT, true),
+					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E),
+					k('c', C), k('v', V), k('enter', ENTER), k('ctrl', CONTROL, true), k('shift', SHIFT, true),
 				].concat(arrows);
 			default: null;
 		}
@@ -72,34 +73,27 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	{
 		super();
 
-		final perRow = 7;
-		final rows = Math.ceil(spec.length / perRow);
-		final x0 = MobileControls.viewW - 10 - perRow * (KEY_W + KEY_GAP) + KEY_GAP;
-		final y0 = MobileControls.viewH - 10 - KEY_H - 52;
+		final rows = Math.ceil(spec.length / PER_ROW);
+		final x0 = MobileControls.viewW - MARGIN - PER_ROW * (SIZE + GAP) + GAP;
+		final y0 = MobileControls.viewH - MARGIN - SIZE - GAP - SIZE;
 		for (i in 0...spec.length)
 		{
-			final col = i % perRow;
-			final row = Std.int(i / perRow);
+			final col = i % PER_ROW;
+			final row = Std.int(i / PER_ROW);
 			final s = spec[i];
-			final id = MobileInput.allocId();
-			final b = new TouchButton(x0 + col * (KEY_W + KEY_GAP), y0 - (rows - 1 - row) * (KEY_H + KEY_GAP), id, MobileImages.pill(), KEY_W, KEY_H);
-			b.color = s.sticky == true ? 0xFFD29922 : 0xFF2F81F7;
-			b.hitPadding = 2;
-			b.setLabel(s.label, 22);
-			b.sticky = s.sticky == true;
-			MobileInput.bindKey(b, s.key);
-			b.setIdleAlpha(alpha);
-			keys.push(b);
-			add(b);
+			final button = new TouchButton(x0 + col * (SIZE + GAP), y0 - (rows - 1 - row) * (SIZE + GAP), MobileInput.allocId(), MobileImages.get(s.image), SIZE, SIZE);
+			button.sticky = s.sticky == true;
+			MobileInput.bindKey(button, s.key);
+			button.setIdleAlpha(alpha);
+			keys.push(button);
+			add(button);
 		}
 
 		toggleId = MobileInput.allocId();
-		toggle = new TouchButton(MobileControls.viewW - 10 - 170, MobileControls.viewH - 10 - 44, toggleId, MobileImages.pill(), 170, 44);
-		toggle.color = 0xFF444444;
+		toggle = new TouchButton(MobileControls.viewW - MARGIN - SIZE, MobileControls.viewH - MARGIN - SIZE, toggleId, MobileImages.get('key_toggle_open'), SIZE, SIZE);
 		toggle.hitPadding = 6;
 		toggle.exclusive = true;
 		toggle.priority = 10;
-		toggle.setLabel('Keys', 22);
 		toggle.setIdleAlpha(Math.max(alpha, 0.6));
 		add(toggle);
 
@@ -119,12 +113,13 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	function apply():Void
 	{
 		MobileInput.backIsEscape = enabled;
-		toggle.setLabel(collapsed ? 'Keys +' : 'Keys -', 22);
-		for (b in keys)
+		toggle.loadGraphic(MobileImages.get(collapsed ? 'key_toggle_closed' : 'key_toggle_open'));
+		toggle.fit(SIZE, SIZE);
+		for (button in keys)
 		{
-			b.visible = !collapsed && enabled;
-			b.touchEnabled = !collapsed && enabled;
-			if (collapsed && b.latched)
+			button.visible = !collapsed && enabled;
+			button.touchEnabled = !collapsed && enabled;
+			if (collapsed && button.latched)
 				MobileInput.releaseAll();
 		}
 	}
@@ -141,8 +136,8 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	public function assignCamera(camera:FlxCamera):Void
 	{
 		cameras = [camera];
-		for (b in members)
-			if (b != null)
-				b.cameras = [camera];
+		for (button in members)
+			if (button != null)
+				button.cameras = [camera];
 	}
 }

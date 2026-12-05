@@ -30,6 +30,9 @@ enum PadMode
 	RESETTABLE;
 
 	NOTES;
+
+	// up/down + B: the mods list
+	SCROLL;
 }
 
 typedef PadConfig =
@@ -78,6 +81,7 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 			case FREEPLAY: {dpad: 1, a: true, b: true, x: true, y: true, c: true, z: true, editors: false};
 			case LIST: {dpad: 2, a: true, b: true, x: false, y: false, c: false, z: false, editors: false};
 			case RESETTABLE: {dpad: 1, a: true, b: true, x: false, y: true, c: false, z: false, editors: false};
+			case SCROLL: {dpad: 2, a: false, b: true, x: false, y: false, c: false, z: false, editors: false};
 			case NOTES: {dpad: 0, a: true, b: true, x: false, y: true, c: false, z: false, editors: false};
 		}
 	}

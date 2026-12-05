@@ -50,6 +50,9 @@ class ModsMenuState extends MusicBeatState
 	}
 	override function create()
 	{
+		#if mobile
+		mobilePadMode = SCROLL;
+		#end
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 		persistentUpdate = false;

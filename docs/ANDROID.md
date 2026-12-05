@@ -19,9 +19,9 @@ Only the shared storage is used. If you deny the permission the game waits on th
 ## Controls
 Every screen only shows the buttons it uses, with a caption on each one.
 - **Intro and title screen:** no buttons, tap anywhere to skip / start.
-- **Menus:** D-pad, **A** (OK) and **B** (Back). The Main Menu also has an **Editors** button; Story Mode adds **Changers** (X) and **Reset** (Y). Freeplay has **Listen** (X), **Gameplay Settings** (C), **Reset** (Y) and **Z**: hold it while pressing up/down to scroll the song list fast (the buttons sit in two columns at the bottom right, A/B at the bottom); Options, Achievements and Note Offset have **Reset**.
+- **Menus:** D-pad, **A** (OK) and **B** (Back). The Main Menu also has an **Editors** button; Story Mode adds **Changers** (X) and **Reset** (Y). Freeplay has **Listen** (X), **Gameplay Settings** (C), **Reset** (Y) and **Z**: hold it while pressing up/down to scroll the song list fast (the buttons sit in two columns at the bottom right, A/B at the bottom); Options, Achievements and Note Offset have **Reset**; Note Colors only A, B and Reset; the Mods list only up/down and B.
 - **Songs:** the screen is split into four lanes (the hitbox). Hold a lane for sustain notes, slide a finger between lanes, use as many fingers as you want. The pause button sits in the right black bar when your phone is wider than 16:9 (Bot Energy goes in the left one); on a 16:9 screen it stays in the top-right corner.
-- **Editors:** a grid of keyboard keys (Space, W/A/S/D, arrows, Enter, Esc, Tab, Ctrl/Shift/Alt...) is shown at the bottom right, different for each editor. Ctrl / Shift / Alt are sticky: tap once to hold, again to release. The **Keys** tab hides/shows the grid. The Android Back gesture works as Esc.
+- **Editors:** a small grid of square keys (Space, W/A/S/D, arrows, Enter, Ctrl/Shift/Alt...) is shown at the bottom right, different for each editor. Ctrl / Shift / Alt (the yellow ones) are sticky: tap once to hold, again to release. The button in the corner hides/shows the grid. The Android Back gesture works as Esc.
 - The Android **Back** button/gesture goes back in menus and pauses in songs.
 - Opening the pause menu, game over, or any cutscene swaps the lanes for the menu buttons automatically. Hold a finger on a video cutscene to skip it.
 
@@ -100,7 +100,7 @@ Mobile port by **Sr Naiko**: https://youtube.com/@srnaikoxz
 
 ## Touch button images and hitbox layout
 
-The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, the editors button, `lane.png` and the pause button sheet `pauseButton.png` / `pauseButton.xml`).
+The on-screen buttons are plain PNGs in `assets/preload/images/mobile/` (arrows, A/B/X/Y/C/Z, the editors button, the `key_*.png` keys of the editors, `lane.png` and the pause button sheet `pauseButton.png` / `pauseButton.xml`).
 Where the lanes and extra buttons go is written in `hitbox.xml` (fractions of the screen, one `<layout>` per position), and the menu buttons in `pad.xml` (game pixels). Extra buttons use the same image as the lanes.
 To change them, edit those files or drop files with the same names in `mods/images/mobile/`.
 `pill.png` and `lane.png` are white on purpose, the game tints them.
