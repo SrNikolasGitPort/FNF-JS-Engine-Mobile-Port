@@ -6129,7 +6129,7 @@ class PlayState extends MusicBeatState
 
 	public static var process:Process;
 	#if mobile
-	static var avi:mobile.backend.AviWriter;
+	static var avi:mobile.backend.MobileRecorder;
 	static var aviPath:String;
 	#end
 	var ffmpegExists:Bool = false;
@@ -6169,14 +6169,14 @@ class PlayState extends MusicBeatState
 		ffmpegExists = true;
 
 		var fileName = '$renderPath$prefixName';
-		if(FileSystem.exists(fileName + #if mobile '.avi' #else '.mp4' #end)) {
+		if(FileSystem.exists(fileName + #if (mobile && !android) '.avi' #else '.mp4' #end)) {
 			trace ('Duplicate video found! Adding anti-dupe...');
       fileName += '-' + DateUtils.cleanedDate;
     }
 
 		#if mobile
 		// no ffmpeg on a phone: the frames go into a Motion JPEG .avi, which is created with the first frame
-		aviPath = fileName + '.avi';
+		aviPath = fileName + #if android '.mp4' #else '.avi' #end;
 		FlxG.autoPause = false;
 		return;
 		#end
@@ -6198,10 +6198,10 @@ class PlayState extends MusicBeatState
 		if (avi == null && aviPath == null) return;
 		final frame = lime.app.Application.current.window.readPixels(new lime.math.Rectangle(FlxG.scaleMode.offset.x, FlxG.scaleMode.offset.y, FlxG.scaleMode.gameSize.x, FlxG.scaleMode.gameSize.y));
 		if (frame == null) return;
-		if (frame.height > 720) frame.resize(Std.int(frame.width * 720 / frame.height), 720); // phones cannot encode full resolution frames fast enough
+		if (frame.height > 720) frame.resize(Std.int(Math.round(frame.width * 720 / frame.height / 16)) * 16, 720); // phones cannot encode full resolution frames fast enough
 		if (avi == null)
 		{
-			try avi = new mobile.backend.AviWriter(aviPath, frame.width, frame.height, Std.int(targetFPS))
+			try avi = new mobile.backend.MobileRecorder(aviPath, frame.width, frame.height, Std.int(targetFPS))
 			catch (e:Dynamic)
 			{
 				trace('Could not create the video file: ' + e);
@@ -6209,7 +6209,7 @@ class PlayState extends MusicBeatState
 				return;
 			}
 		}
-		avi.addFrame(frame.encode(lime.graphics.ImageFileFormat.JPEG, ClientPrefs.quality));
+		avi.addFrame(frame);
 		return;
 		#end
 		if (!ffmpegExists || process == null)

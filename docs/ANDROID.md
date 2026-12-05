@@ -42,8 +42,10 @@ Every screen only shows the buttons it uses, with a caption on each one.
 With extra buttons the lanes get shorter to make room for them.
 
 ## Render Mode
-Options → Game Rendering → Video Rendering Mode saves the song you play as a video, without sound.
-On a phone it is a Motion JPEG `.avi` (no ffmpeg needed), saved in `Movies/JS Engine` (on iOS in the `renders` folder of the game folder). Players like VLC or MX Player open it. JPEG Quality changes the size/quality.
+Options → Game Rendering → Video Rendering Mode saves the song you play as a video.
+On Android it is an `.mp4` (H.264 + AAC) made by the phone's own encoder, with the song's Inst and Voices as sound (sound effects are not recorded). It is saved in `Movies/JS Engine`.
+On iOS it is a Motion JPEG `.avi` without sound, saved in the `renders` folder of the game folder. Players like VLC open it.
+The picture is scaled down to 720p so the phone can keep up.
 
 ## Building it yourself
 Run the **Android Build** workflow (Actions tab → *Run workflow*). It builds the APK with both CPU types and, if "publish" is ticked, creates the GitHub Release with only the APK attached.
