@@ -4,10 +4,10 @@ name: iOS build
 # (AltStore / Sideloadly / TrollStore). Runs by hand: Actions > iOS build > Run workflow.
 on:
   workflow_dispatch:
-  # also runs when this file changes, so the build can be started from the mobile-port branch
+  # also runs when the game or this file changes
   push:
     branches: [mobile-port]
-    paths: ['.github/workflows/ios.yml']
+    paths: ['.github/workflows/ios.yml', 'source/**', 'assets/**', 'project.hxp']
 
 permissions:
   contents: write

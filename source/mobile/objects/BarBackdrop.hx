@@ -27,7 +27,7 @@ class BarBackdrop extends FlxSprite
 
 	override function draw():Void
 	{
-		if (source == null || !source.exists)
+		if (source == null || !source.exists || source.frame == null)
 			return;
 		frame = source.frame;
 		color = source.color;
