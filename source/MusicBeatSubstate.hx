@@ -32,7 +32,6 @@ class MusicBeatSubstate extends FlxSubState
 	override function update(elapsed:Float)
 	{
 		#if mobile
-		// Full Screen: flat overlays of this sub menu are widened once its sprites exist (the first update)
 		if (!barsChecked)
 		{
 			barsChecked = true;

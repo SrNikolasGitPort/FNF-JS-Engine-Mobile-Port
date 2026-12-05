@@ -104,15 +104,3 @@ jobs:
             sleep 30
           done
           gh release upload MobilePort JS-iOS.ipa --clobber
-# rerun 9
-
-# rebuild with the png buttons
-# rebuild: hitbox.xml, extra buttons, render mode
-# rebuild: funkin pause button
-
-# rebuild
-# rebuild 2
-# rebuild 3
-# rebuild 4
-# rebuild 5
-# rebuild 6

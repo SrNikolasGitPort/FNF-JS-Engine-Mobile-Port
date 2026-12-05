@@ -15,7 +15,6 @@ typedef KeySpec =
 	@:optional var sticky:Bool;
 }
 
-// Keyboard keys for the editors. Esc is not here: the Back gesture of the phone types it.
 class KeyPad extends FlxTypedGroup<TouchButton>
 {
 	static var collapsed:Bool = false;
@@ -23,7 +22,7 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	static inline var SIZE:Int = 68;
 	static inline var GAP:Int = 6;
 	static inline var MARGIN:Int = 10;
-	static inline var PER_ROW:Int = 6;
+	static inline var PER_ROW:Int = 7;
 
 	public var keys(default, null):Array<TouchButton> = [];
 
@@ -42,16 +41,17 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			case 'editors.ChartingState':
 				[
 					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E),
-					k('enter', ENTER), k('ctrl', CONTROL, true), k('shift', SHIFT, true), k('alt', ALT, true),
-				];
+					k('z', Z), k('x', X), k('r', R), k('tab', TAB), k('enter', ENTER),
+					k('ctrl', CONTROL, true), k('shift', SHIFT, true), k('alt', ALT, true),
+				].concat(arrows);
 			case 'editors.CharacterEditorState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('q', Q), k('e', E), k('r', R), k('t', T),
+					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E), k('r', R), k('t', T),
 					k('i', I), k('j', J), k('k', K), k('l', L), k('shift', SHIFT, true),
 				].concat(arrows);
 			case 'editors.DialogueCharacterEditorState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('q', Q), k('e', E), k('r', R), k('h', H),
+					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E), k('r', R), k('h', H),
 					k('i', I), k('j', J), k('k', K), k('l', L), k('enter', ENTER), k('shift', SHIFT, true),
 				].concat(arrows);
 			case 'editors.DialogueEditorState':

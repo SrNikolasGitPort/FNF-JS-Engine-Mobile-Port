@@ -60,7 +60,6 @@ class ControlsSubState extends MusicBeatSubstate
     add(grpOptions);
 
     #if mobile
-    // rebinding needs a real keyboard, the touch buttons only navigate
     hint = new FlxText(20, 8, FlxG.width - 40, hintIdle, 22);
     hint.setFormat(Paths.font('vcr.ttf'), 22, 0xFFFFFFFF, CENTER, OUTLINE, 0xFF000000);
     hint.borderSize = 2;
@@ -164,7 +163,6 @@ class ControlsSubState extends MusicBeatSubstate
     } else
     {
       #if mobile
-      // on-screen B cancels
       if (controls.BACK && FlxG.keys.firstJustPressed() < 0)
         bindingTime = 6;
       #end

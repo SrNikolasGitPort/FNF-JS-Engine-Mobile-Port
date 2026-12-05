@@ -437,12 +437,12 @@ class FreeplayState extends MusicBeatState
     var upP = controls.UI_UP_P;
     var downP = controls.UI_DOWN_P;
     var accepted = controls.ACCEPT;
-    var space = FlxG.keys.justPressed.SPACE || mobileJustPressed(X); // X: listen to the song
-    var ctrl = FlxG.keys.justPressed.CONTROL || mobileJustPressed(C); // C: gameplay settings
+    var space = FlxG.keys.justPressed.SPACE || mobileJustPressed(X);
+    var ctrl = FlxG.keys.justPressed.CONTROL || mobileJustPressed(C);
 
     var shiftMult:Int = 1;
     if (FlxG.keys.pressed.SHIFT) shiftMult = 3;
-    if (mobilePressed(Z)) shiftMult = 6; // Z held: scroll fast with up / down
+    if (mobilePressed(Z)) shiftMult = 6;
 
     try
     {

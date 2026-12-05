@@ -11,7 +11,6 @@ typedef Source =
 	var frames:Int;
 }
 
-// Builds the sound of a rendered video from the song files (Inst + Voices), since the game itself plays them muted while rendering.
 class RenderAudio
 {
 	public static inline var RATE:Int = 44100;
@@ -51,7 +50,6 @@ class RenderAudio
 		return v >= 0x8000 ? v - 0x10000 : v;
 	}
 
-	// count stereo frames covering the song time from fromMs to toMs
 	public function mix(fromMs:Float, toMs:Float, count:Int):Bytes
 	{
 		final out = Bytes.alloc(count * 4);

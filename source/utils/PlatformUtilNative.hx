@@ -29,7 +29,6 @@ package utils;
 #include <sys/utsname.h>
 ')
 #else
-// Android (and any other POSIX target): getArchNative() uses uname()
 @:cppFileCode('
 #include <sys/utsname.h>
 ')

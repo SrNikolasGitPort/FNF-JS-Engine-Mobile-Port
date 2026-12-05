@@ -82,7 +82,6 @@ class FunkinLua {
 			this.modFolder = myFolder[1];
 		#end
 		try{
-			// .hx scripts still get a Lua state but run as HScript
 			final isHaxeScript:Bool = scriptName.endsWith('.hx');
 			var result:Int = (isHaxeScript || scriptCode != null) ? LuaL.dostring(lua, isHaxeScript ? '' : scriptCode) : LuaL.dofile(lua, scriptName);
 			var resultStr:String = Lua.tostring(lua, result);
@@ -3301,7 +3300,6 @@ class FunkinLua {
 			var type:Int = Lua.type(lua, -1);
 
 			#if HSCRIPT_ALLOWED
-			// .hx scripts: callbacks are the script's own functions
 			if (type != Lua.TFUNCTION && hscript != null && scriptName.endsWith('.hx') && hscript.variables.exists(func)) {
 				Lua.pop(lua, 1);
 				final haxeResult:Dynamic = hscript.executeFunction(func, args);

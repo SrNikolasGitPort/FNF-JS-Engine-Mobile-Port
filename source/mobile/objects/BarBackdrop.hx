@@ -53,7 +53,7 @@ class BarBackdrop extends FlxSprite
 		cam.bgColor = FlxColor.BLACK;
 		FlxG.cameras.add(cam, false);
 		FlxG.cameras.list.remove(cam);
-		FlxG.cameras.list.unshift(cam); // keeps `cameras.list[last]` pointing at the state's own camera
+		FlxG.cameras.list.unshift(cam);
 		FlxG.game.setChildIndex(cam.flashSprite, 0);
 		FullScreenScaleMode.protect(cam);
 

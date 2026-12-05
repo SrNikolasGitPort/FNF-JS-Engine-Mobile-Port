@@ -30,7 +30,7 @@ class MobileControls
 
 	public static function applyScaleMode():Void
 	{
-		if (ClientPrefs.mobileScaleMode == 'Fill') // old name of "Stretched"
+		if (ClientPrefs.mobileScaleMode == 'Fill')
 			ClientPrefs.mobileScaleMode = 'Stretched';
 
 		if (ClientPrefs.mobileScaleMode != 'Full Screen')

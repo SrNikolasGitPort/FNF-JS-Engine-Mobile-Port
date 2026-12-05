@@ -190,7 +190,7 @@ class FPSCounter extends TextField
   function layoutMobile():Void
   {
     if (stage == null) return;
-    final size = 14; // original size
+    final size = 14;
     if (defaultTextFormat.size != size)
     {
       final format = defaultTextFormat;

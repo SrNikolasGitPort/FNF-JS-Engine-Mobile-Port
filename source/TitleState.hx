@@ -53,7 +53,7 @@ class TitleState extends MusicBeatState
   override public function create():Void
   {
     #if mobile
-    mobilePadMode = NONE; // tap anywhere
+    mobilePadMode = NONE;
     #end
     Paths.clearStoredMemory();
     Paths.clearUnusedMemory();
@@ -294,7 +294,7 @@ class TitleState extends MusicBeatState
 
     var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
     #if mobile
-    if (FlxG.touches.justStarted().length > 0) pressedEnter = true; // tap anywhere
+    if (FlxG.touches.justStarted().length > 0) pressedEnter = true;
     #end
 
     var gamepad:FlxGamepad = FlxG.gamepads.lastActive;

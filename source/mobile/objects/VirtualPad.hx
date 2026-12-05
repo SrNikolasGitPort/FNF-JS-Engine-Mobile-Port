@@ -31,7 +31,6 @@ enum PadMode
 
 	NOTES;
 
-	// up/down + B: the mods list
 	SCROLL;
 }
 

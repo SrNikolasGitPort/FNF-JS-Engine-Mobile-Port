@@ -211,9 +211,6 @@ class Paths
 
   static var lastCollect:Float = -100;
 
-  // A full collection + compaction takes about half a second on a phone, and the menus call clearStoredMemory() and
-  // clearUnusedMemory() one right after the other (Options took ~1 s to open because of that). A second collection
-  // within a short time frees almost nothing, so it is skipped.
   static function collectGarbage():Void
   {
     final now = haxe.Timer.stamp();
@@ -859,7 +856,6 @@ class Paths
   // Loads mods.
   inline static public function mods(key:String = '')
   {
-    // lime opens relative paths inside the APK, so mod files need the absolute path
     #if (android || ios)
     return mobile.backend.StorageUtil.directory + 'mods/' + key;
     #else

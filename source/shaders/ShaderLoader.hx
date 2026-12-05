@@ -7,15 +7,8 @@ import sys.io.File;
 
 using StringTools;
 
-// Finds and prepares runtime shaders (.frag and/or .vert) for both Lua and Haxe scripts.
-//
-// - looks in the mods folders (current mod, global mods, root mods/shaders) and then in assets/shaders
-// - a shader may have only a .frag, only a .vert, or both
-// - the source is adapted to phones (OpenGL ES): #version lines are dropped (they make GLES refuse the shader)
-//   and a fragment shader without a precision statement gets precision mediump float;
 class ShaderLoader
 {
-	// [fragment, vertex] (either can be null) or null when nothing was found.
 	public static function load(name:String):Null<Array<String>>
 	{
 		#if (sys && SHADERS_ALLOWED)
@@ -34,7 +27,6 @@ class ShaderLoader
 				return found;
 		}
 
-		// the game's own shaders (assets/shaders), same behaviour on every platform
 		final base = Paths.getPath('shaders/$name', TEXT);
 		return read(base + '.frag', base + '.vert');
 		#else
@@ -62,7 +54,6 @@ class ShaderLoader
 	}
 	#end
 
-	// Makes a desktop shader acceptable to OpenGL ES. Harmless on desktop.
 	public static function adapt(source:String, isFragment:Bool):String
 	{
 		#if mobile
@@ -75,9 +66,9 @@ class ShaderLoader
 		{
 			final t = line.trim();
 			if (t.startsWith('#version'))
-				continue; // GLES picks the version itself
+				continue;
 			if (t.startsWith('#pragma header'))
-				usesHeader = true; // the engine's header already declares the precision
+				usesHeader = true;
 			if (t.startsWith('precision '))
 				hasPrecision = true;
 			out.push(line);

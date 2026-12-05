@@ -73,7 +73,6 @@ class HScript
 		interp.variables.set('ShaderFilter', openfl.filters.ShaderFilter);
 		interp.variables.set('StringTools', StringTools);
 
-		// default classes for scripts, only the ones that exist in this build
 		for (path in COMMON_CLASSES)
 		{
 			final name = path.substr(path.lastIndexOf('.') + 1);
@@ -86,7 +85,6 @@ class HScript
 		}
 
 		#if SHADERS_ALLOWED
-		// hx: var sh = makeShader('myShader'); sprite.shader = sh;
 		interp.variables.set('ShaderLoader', shaders.ShaderLoader);
 		interp.variables.set('ErrorHandledRuntimeShader', shaders.ErrorHandledShader.ErrorHandledRuntimeShader);
 		interp.variables.set('makeShader', function(name:String):Dynamic

@@ -225,7 +225,6 @@ class FlxInputText extends FlxText
 		lines = 1;
 		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
 		#if mobile
-		// soft keyboards do not send key codes for letters, they send text input events
 		FlxG.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
 		#end
 
@@ -458,7 +457,7 @@ class FlxInputText extends FlxText
 			else
 			{
 				#if mobile
-				return; // printable characters arrive through onTextInput on phones (avoids typing twice with a hardware keyboard)
+				return;
 				#end
 				if (e.charCode == 0) // non-printable characters crash String.fromCharCode
 				{
@@ -911,7 +910,7 @@ class FlxInputText extends FlxText
 		if (newFocus != hasFocus)
 		{
 			#if mobile
-			FlxG.stage.window.textInputEnabled = newFocus; // shows/hides the on-screen keyboard
+			FlxG.stage.window.textInputEnabled = newFocus;
 			#end
 			calcFrame();
 		}

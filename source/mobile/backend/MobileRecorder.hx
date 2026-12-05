@@ -3,8 +3,6 @@ package mobile.backend;
 import flixel.FlxG;
 import lime.graphics.Image;
 
-// Where the frames of Render Mode go on a phone: a hardware encoded mp4 with sound on Android,
-// a Motion JPEG avi (no sound) on iOS.
 class MobileRecorder
 {
 	public static inline var VIDEO_BITRATE:Int = 8000000;

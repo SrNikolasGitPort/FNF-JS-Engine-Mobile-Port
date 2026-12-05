@@ -406,7 +406,7 @@ class PlayState extends MusicBeatState
 	override public function create()
 	{
 		#if mobile
-		mobileHitbox = true; // gameplay uses the hitbox lanes instead of the menu pad
+		mobileHitbox = true;
 		#end
 		FlxG.mouse.visible = false;
 		//Stops playing on a height that isn't divisible by 2
@@ -2977,7 +2977,6 @@ class PlayState extends MusicBeatState
 	override public function update(elapsed:Float)
 	{
 		#if mobile
-		// dialogue/cutscenes need A/B, so they get the pad instead of the hitbox
 		if (mobile.MobileControls.instance != null)
 			mobile.MobileControls.instance.cutsceneMode = inCutscene;
 		if (mobile.MobileControls.instance != null)
@@ -3070,7 +3069,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		else if (usingBotEnergy)
-			usingBotEnergy = false; // never stay stuck with the bot on (a miss would not hurt anymore)
+			usingBotEnergy = false;
 
 		if (botEnergy > 0.2 && botEnergy < 1.8) energyBar.color = energyTxt.color = 0xFF0094FF;
 		if (botEnergy < 0.2) energyBar.color = energyTxt.color = 0xFFC60000;
@@ -4852,7 +4851,7 @@ class PlayState extends MusicBeatState
 				for (i in 0...pressArray.length)
 				{
 					if(pressArray[i] && strumsBlocked[i] != true)
-						keyPressed(i); // controller / touch
+						keyPressed(i);
 				}
 			}
 		}
@@ -5967,7 +5966,6 @@ class PlayState extends MusicBeatState
 				return true;
 			}
 		}
-		// .hx script with the same name is used when there is no .lua
 		if (luaFile.endsWith('.lua'))
 			return startLuasOnFolder(luaFile.substr(0, luaFile.length - 4) + '.hx');
 		#elseif sys
@@ -6175,7 +6173,6 @@ class PlayState extends MusicBeatState
 	private function initRender(renderPath:String = "assets/gameRenders/", ?prefixName:String = null):Void
 	{
 		#if mobile
-		// the default path is inside the game folder, which is hidden on a phone
 		if (renderPath.startsWith('assets/')) renderPath = mobile.backend.StorageUtil.renderDirectory();
 		#end
 		#if windows
@@ -6213,7 +6210,6 @@ class PlayState extends MusicBeatState
     }
 
 		#if mobile
-		// no ffmpeg on a phone: the frames go into a Motion JPEG .avi, which is created with the first frame
 		aviPath = fileName + #if android '.mp4' #else '.avi' #end;
 		FlxG.autoPause = false;
 		return;
@@ -6236,7 +6232,7 @@ class PlayState extends MusicBeatState
 		if (avi == null && aviPath == null) return;
 		final frame = lime.app.Application.current.window.readPixels(new lime.math.Rectangle(FlxG.scaleMode.offset.x, FlxG.scaleMode.offset.y, FlxG.scaleMode.gameSize.x, FlxG.scaleMode.gameSize.y));
 		if (frame == null) return;
-		if (frame.height > 720) frame.resize(Std.int(Math.round(frame.width * 720 / frame.height / 16)) * 16, 720); // phones cannot encode full resolution frames fast enough
+		if (frame.height > 720) frame.resize(Std.int(Math.round(frame.width * 720 / frame.height / 16)) * 16, 720);
 		if (avi == null)
 		{
 			try avi = new mobile.backend.MobileRecorder(aviPath, frame.width, frame.height, Std.int(targetFPS))

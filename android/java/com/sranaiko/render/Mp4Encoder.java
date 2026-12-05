@@ -14,8 +14,6 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 
-// Writes the Render Mode video as an H.264 + AAC mp4 with the phone's hardware encoder.
-// The game hands over every frame as a raw RGBA file (frame.rgba) because JNI is bad at big arrays.
 public class Mp4Encoder
 {
 	static final String TAG = "Mp4Encoder";
@@ -180,7 +178,6 @@ public class Mp4Encoder
 		started = false;
 	}
 
-	// Ends the video. pcmPath is raw 16 bit little endian audio, finalPath gets video + audio.
 	public static boolean finish(String finalPath, String pcmPath, int sampleRate, int channels)
 	{
 		try
@@ -221,7 +218,7 @@ public class Mp4Encoder
 		aac.start();
 
 		ArrayList<byte[]> samples = new ArrayList<byte[]>();
-		ArrayList<long[]> meta = new ArrayList<long[]>(); // time, flags
+		ArrayList<long[]> meta = new ArrayList<long[]>();
 		MediaFormat outFormat = null;
 
 		RandomAccessFile file = new RandomAccessFile(pcm, "r");
