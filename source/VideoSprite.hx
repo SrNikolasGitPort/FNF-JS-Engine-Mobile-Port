@@ -23,6 +23,12 @@ class VideoSprite extends FlxSpriteGroup
 
   public var waiting:Bool = false;
 
+  #if mobile
+  var loadFailed:Bool = false;
+  var started:Bool = false;
+  var waited:Float = 0;
+  #end
+
   public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false, autoPause:Bool = true)
   {
     super();
@@ -52,6 +58,9 @@ class VideoSprite extends FlxSpriteGroup
     if (!shouldLoop) videoSprite.bitmap.onEndReached.add(destroy);
 
     videoSprite.bitmap.onFormatSetup.add(function() {
+      #if mobile
+      started = true;
+      #end
       /*
         #if hxvlc
         var wd:Int = videoSprite.bitmap.formatWidth;
@@ -66,7 +75,13 @@ class VideoSprite extends FlxSpriteGroup
     });
 
     // start video and adjust resolution to screen size
+    #if mobile
+    if (videoName.indexOf('://') < 0) videoName = sys.FileSystem.absolutePath(videoName);
+    loadFailed = !videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
+    if (loadFailed) trace('Could not load the video: $videoName');
+    #else
     videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
+    #end
   }
 
   var alreadyDestroyed:Bool = false;
@@ -97,6 +112,18 @@ class VideoSprite extends FlxSpriteGroup
 
   override function update(elapsed:Float)
   {
+    #if mobile
+    if (!started)
+    {
+      waited += elapsed;
+      if (loadFailed || (!waiting && waited > 10))
+      {
+        trace('The video did not start, skipping it');
+        destroy();
+        return;
+      }
+    }
+    #end
     if (canSkip)
     {
       if ((Controls.instance != null && Controls.instance.ACCEPT_P) #if mobile || FlxG.touches.list.length > 0 #end)
