@@ -339,6 +339,20 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		}
 
 		#if mobile
+		if (FlxG.save.data.perfectWindowFixed != true)
+		{
+			perfectWindow = 15.0;
+			FlxG.save.data.perfectWindow = 15.0;
+			FlxG.save.data.perfectWindowFixed = true;
+			FlxG.save.flush();
+		}
+		if (FlxG.save.data.extraKey2Fixed != true)
+		{
+			if (extraKey2 == 'Ctrl')
+				extraKey2 = 'E';
+			FlxG.save.data.extraKey2Fixed = true;
+			FlxG.save.flush();
+		}
 		mobile.backend.ScreenTimeout.apply();
 
 		if (FlxG.save.data.lowMemoryApplied != true)
