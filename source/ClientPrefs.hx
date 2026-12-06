@@ -373,6 +373,23 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			FlxG.save.data.lowMemoryApplied = true;
 			FlxG.save.flush();
 		}
+		if (FlxG.save.data.refreshApplied != true)
+		{
+			framerate = mobile.backend.DeviceInfo.maxRefreshRate();
+			FlxG.save.data.framerate = framerate;
+			FlxG.save.data.refreshApplied = true;
+			FlxG.save.flush();
+			if (framerate > FlxG.drawFramerate)
+			{
+				FlxG.updateFramerate = framerate;
+				FlxG.drawFramerate = framerate;
+			}
+			else
+			{
+				FlxG.drawFramerate = framerate;
+				FlxG.updateFramerate = framerate;
+			}
+		}
 		controllerMode = true;
 		#end
 

@@ -452,6 +452,9 @@ class PlayState extends MusicBeatState
 
 		inline cpp.vm.Gc.enable(ClientPrefs.enableGC || ffmpegMode && !ClientPrefs.noRenderGC); //lagspike prevention
 		inline Paths.clearStoredMemory();
+		#if mobile
+		mobile.backend.DeviceInfo.tightenMemory();
+		#end
 
 		#if sys
 		System.gc();
@@ -5626,6 +5629,9 @@ class PlayState extends MusicBeatState
 		FlxG.animationTimeScale = 1;
 		FlxG.sound.music.pitch = 1;
 		cpp.vm.Gc.enable(true);
+		#if mobile
+		mobile.backend.DeviceInfo.relaxMemory();
+		#end
 		KillNotes();
 		unspawnNotes = [];
 		eventNotes = [];

@@ -4,6 +4,7 @@ import flixel.FlxCamera;
 import flixel.FlxState;
 import flixel.util.FlxColor;
 import mobile.MobileInput;
+import mobile.backend.KeyboardWatcher;
 import mobile.objects.Hitbox;
 import mobile.objects.KeyPad;
 import mobile.objects.VirtualPad;
@@ -27,6 +28,7 @@ class MobileControls
 	var state:FlxState;
 	var lastShowPad:Null<Bool> = null;
 	var lastMode:Int = -1;
+	var lastKeys:Null<Bool> = null;
 
 	public static function applyScaleMode():Void
 	{
@@ -106,6 +108,7 @@ class MobileControls
 	{
 		detach();
 		MobileInput.init();
+		KeyboardWatcher.init();
 		final keys = keyPresetOf(state);
 		instance = new MobileControls(state, keys != null ? NONE : padMode, withHitbox, keys);
 		return instance;
@@ -191,12 +194,22 @@ class MobileControls
 			game.setChildIndex(rightBar.flashSprite, top - 1);
 
 		keepPadDrawn();
+		KeyboardWatcher.poll();
 
 		final fading = inTransition();
+		final away = touchOnly || KeyboardWatcher.attached;
+
+		if (keypad != null && lastKeys != !away)
+		{
+			lastKeys = !away;
+			keypad.setActive(!away);
+			if (away)
+				MobileInput.releaseAll();
+		}
 
 		if (hitbox == null)
 		{
-			final padOn = !touchOnly && !fading;
+			final padOn = !away && !fading;
 			if (pad != null && lastShowPad != padOn)
 			{
 				lastShowPad = padOn;
@@ -207,9 +220,9 @@ class MobileControls
 			return;
 		}
 
-		final showPad = !touchOnly && !fading && (substateOpen() || cutsceneMode);
-		final showHitbox = !touchOnly && !fading && !showPad;
-		final mode = (touchOnly || fading) ? 2 : (showPad ? 1 : 0);
+		final showPad = !away && !fading && (substateOpen() || cutsceneMode);
+		final showHitbox = !away && !fading && !showPad;
+		final mode = (away || fading) ? 2 : (showPad ? 1 : 0);
 		if (mode == lastMode)
 			return;
 		lastMode = mode;
@@ -218,7 +231,7 @@ class MobileControls
 		hitbox.setActive(showHitbox);
 		if (pad != null)
 			pad.setActive(showPad);
-		if (showPad || touchOnly || fading)
+		if (showPad || away || fading)
 			MobileInput.releaseAll();
 	}
 

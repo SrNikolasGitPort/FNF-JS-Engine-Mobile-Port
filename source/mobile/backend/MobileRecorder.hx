@@ -39,7 +39,7 @@ class MobileRecorder
 			sys.FileSystem.createDirectory(tempDir);
 		if (!jBegin(tempDir + 'video.mp4', width, height, fps, VIDEO_BITRATE))
 			throw 'the phone could not start its video encoder';
-		audio = new RenderAudio([FlxG.sound.music, PlayState.instance.vocals, PlayState.instance.opponentVocals]);
+		audio = new RenderAudio([PlayState.instance.inst, PlayState.instance.vocals, PlayState.instance.opponentVocals]);
 		pcm = sys.io.File.write(tempDir + 'audio.pcm', true);
 		#else
 		avi = new AviWriter(path, width, height, fps);

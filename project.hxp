@@ -256,7 +256,6 @@ class Project extends HXProject
 			this.window.height = 0;
 			this.window.vsync = false;
 			this.window.hardware = true;
-			// Keeps the whole screen usable on phones with notches/cutouts.
 			this.window.allowHighDPI = false;
 		}
 
@@ -269,17 +268,11 @@ class Project extends HXProject
 	 */
 	function configureAndroid()
 	{
-		// minSdk 23 = Android 6.0. The prebuilt LuaJIT libraries use stdin/stdout/stderr as real symbols,
-		// which only exist in the system libc from API 23 on (linking for 21 fails with "undefined symbol: stdin").
 		this.config.set("android.minimum-sdk-version", 23);
-		// Java side of Render Mode (hardware mp4 encoder)
 		this.javaPaths.push("android/java");
-		// compileSdk follows this value; current androidx libraries require 35 or newer
 		this.config.set("android.target-sdk-version", 35);
 		this.config.set("android.install-location", "auto");
 
-		// The game keeps its files in /storage/emulated/0/.JSEMobile (assets + mods), which needs storage access:
-		// All files access on Android 11+, read/write on Android 6 to 10 (the manifest keeps legacy storage on).
 		for (permission in ["android.permission.WAKE_LOCK", "android.permission.VIBRATE", "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.MANAGE_EXTERNAL_STORAGE"])
 			this.config.push("android.permission", permission);
 	}
@@ -416,8 +409,6 @@ class Project extends HXProject
 		setHaxedef("openfl-enable-handle-error");
 
 		// Enable stack trace tracking. Good for debugging but has a (minor) performance impact. (and also the crash handler)
-		// On mobile these are left out of release builds: phones are far more CPU-bound than a desktop,
-		// and the null-pointer/stack-line checks cost a noticeable amount of frame time.
 		if (!isMobile() || isDebug())
 		{
 			setHaxedef("HXCPP_CHECK_POINTER");
@@ -580,7 +571,7 @@ class Project extends HXProject
 		addHaxelib('funkin.vis');
 		addHaxelib('flxanimate'); // Texture atlas rendering
 		if (isDesktop())
-			addHaxelib('hxnativefiledialog'); // native open/save dialogs (desktop only)
+			addHaxelib('hxnativefiledialog');
 		addHaxelib('tjson');
 
 		if (isDesktop() && DISCORD_ALLOWED.isEnabled(this))
