@@ -339,11 +339,17 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		}
 
 		#if mobile
-		if (FlxG.save.data.perfectWindowFixed != true)
+		if (FlxG.save.data.windowsFixed != true || !(perfectWindow < sickWindow && sickWindow < goodWindow && goodWindow < badWindow) || perfectWindow > 25)
 		{
 			perfectWindow = 15.0;
-			FlxG.save.data.perfectWindow = 15.0;
-			FlxG.save.data.perfectWindowFixed = true;
+			sickWindow = 45.0;
+			goodWindow = 90.0;
+			badWindow = 135.0;
+			FlxG.save.data.perfectWindow = perfectWindow;
+			FlxG.save.data.sickWindow = sickWindow;
+			FlxG.save.data.goodWindow = goodWindow;
+			FlxG.save.data.badWindow = badWindow;
+			FlxG.save.data.windowsFixed = true;
 			FlxG.save.flush();
 		}
 		if (FlxG.save.data.extraKey2Fixed != true)
