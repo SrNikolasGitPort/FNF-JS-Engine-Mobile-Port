@@ -121,6 +121,7 @@ class Main extends Sprite
     final funkinGame:FunkinGame = new FunkinGame(game.width, game.height, entryState, game.framerate, game.framerate, game.skipSplash, game.startFullscreen);
     #if mobile
     FlxG.signals.postStateSwitch.add(MobileControls.onStateSwitched);
+    FlxG.signals.postStateSwitch.add(keepPlaceholder);
     #end
     @:privateAccess {
       final soundFrontEnd:flixel.system.frontEnds.SoundFrontEnd = new objects.CustomSoundTray.CustomSoundFrontEnd();
@@ -168,6 +169,16 @@ class Main extends Sprite
 
       if (FlxG.game != null) resetSpriteCache(FlxG.game);
     });
+  }
+
+  static function keepPlaceholder():Void
+  {
+    final placeholder = FlxG.bitmap.add('flixel/images/logo/default.png');
+    if (placeholder != null)
+    {
+      placeholder.persist = true;
+      placeholder.destroyOnNoUse = false;
+    }
   }
 
   public static function getTime():Float
