@@ -12,9 +12,13 @@ class VisualsUISubState extends BaseOptionsMenu
   var notes:FlxTypedGroup<StrumNote>;
   var notesTween:Array<FlxTween> = [];
   var noteY:Float = 90;
+  var pixelStage:Bool = false;
 
   public function new()
   {
+    pixelStage = PlayState.isPixelStage;
+    PlayState.isPixelStage = false;
+
     title = 'Visuals and UI';
     rpcTitle = 'Visuals & UI Settings Menu'; // for Discord Rich Presence
 
@@ -380,6 +384,7 @@ class VisualsUISubState extends BaseOptionsMenu
   override function destroy()
   {
     if (changedMusic) FlxG.sound.playMusic(Paths.music('freakyMenu-' + ClientPrefs.daMenuMusic));
+    PlayState.isPixelStage = pixelStage;
     super.destroy();
   }
 
