@@ -42,6 +42,7 @@ class MobileInput implements IFlxInputManager
 	static final seenCam:Array<flixel.FlxCamera> = [];
 	static final seenX:Array<Float> = [];
 	static final seenY:Array<Float> = [];
+	static final origin:Array<TouchButton> = [];
 
 	public static function init():Void
 	{
@@ -194,6 +195,7 @@ class MobileInput implements IFlxInputManager
 			seenCam.push(null);
 			seenX.push(0);
 			seenY.push(0);
+			origin.push(null);
 		}
 		for (i in 0...touches.length)
 			claimed[i] = false;
@@ -206,7 +208,11 @@ class MobileInput implements IFlxInputManager
 			{
 				live.push(i);
 				seenCam[i] = null;
+				if (touch.justPressed || !touch.pressed)
+					origin[i] = findOrigin(touch);
 			}
+			else
+				origin[i] = null;
 		}
 
 		if (live.length > 0)
@@ -229,7 +235,12 @@ class MobileInput implements IFlxInputManager
 						seenX[i] = point.x;
 						seenY[i] = point.y;
 					}
-					if (button.containsView(seenX[i], seenY[i]))
+					if (button.startOnly && origin[i] != button)
+						continue;
+
+					final from = origin[i];
+					final inside = button.followColumn && from != null && from.followColumn ? button.containsColumn(seenX[i]) : button.containsView(seenX[i], seenY[i]);
+					if (inside)
 					{
 						down[button.id] = true;
 						if (button.exclusive)
@@ -281,6 +292,19 @@ class MobileInput implements IFlxInputManager
 				sendKey(button.keyCode, false);
 		}
 
+	}
+
+	static function findOrigin(touch:flixel.input.touch.FlxTouch):Null<TouchButton>
+	{
+		for (button in buttons)
+		{
+			if (!button.exists || !button.touchEnabled)
+				continue;
+			touch.getPositionInCameraView(button.camera, point);
+			if (button.containsView(point.x, point.y))
+				return button;
+		}
+		return null;
 	}
 
 	public function reset():Void

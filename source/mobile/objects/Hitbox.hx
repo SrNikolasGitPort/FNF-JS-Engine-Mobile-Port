@@ -23,6 +23,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 	final laneAlpha:Float;
 	final hideHints:Bool;
 	var activeNow:Bool = true;
+	var followLanes:Bool = false;
 
 	public function new(alpha:Float, extraCount:Int, position:String, lowerOnly:Bool, hideHints:Bool, withPause:Bool)
 	{
@@ -32,6 +33,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		extraCount = Std.int(Math.max(0, Math.min(4, extraCount)));
 
 		final name = extraCount == 0 ? (lowerOnly ? 'lower' : 'full') : position.toLowerCase();
+		followLanes = extraCount == 0 || name == 'middle';
 		build(findLayout(name), extraCount);
 
 		if (withPause)
@@ -120,6 +122,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 		lane.pressedAlpha = hideHints ? 0 : Math.min(1, laneAlpha + 0.45);
 		lane.setIdleAlpha(hideHints ? 0 : laneAlpha);
 		lane.antialiasing = false;
+		lane.followColumn = followLanes;
 		lane.touchEnabled = activeNow;
 		lane.visible = activeNow;
 		lane.cameras = cameras;

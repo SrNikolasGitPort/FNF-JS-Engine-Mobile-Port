@@ -210,6 +210,10 @@ class Crash extends MusicBeatState
 {
 	override public function create()
 	{
+		#if mobile
+		mobilePadMode = NONE;
+		#end
+
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 
@@ -263,7 +267,7 @@ class Crash extends MusicBeatState
 			add(crash[i]);
 		}
 
-		var tip:FlxText = new FlxText(180, 0, 1280, "Press any key (or tap the screen) to restart." + (CrashHandler.extraLines.length > 0 ? " (Press ENTER to Report This Bug)" : " You cannot report this issue."));
+		var tip:FlxText = new FlxText(180, 0, 1280, #if mobile "Tap the screen to restart." #else "Press any key to restart." + (CrashHandler.extraLines.length > 0 ? " (Press ENTER to Report This Bug)" : " You cannot report this issue.") #end);
 		tip.setFormat(Paths.font('vcr.ttf'), 36, FlxColor.WHITE, FlxTextAlign.CENTER);
 		tip.alpha = 0;
 		tip.screenCenter();

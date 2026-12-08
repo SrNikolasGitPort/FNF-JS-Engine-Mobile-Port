@@ -15,6 +15,7 @@ class PauseButton extends TouchButton
 		super(x, y, PAUSE, MobileImages.pill());
 		priority = 10;
 		exclusive = true;
+		startOnly = true;
 		hitPadding = 18;
 		pressedScale = 1;
 		setIdleAlpha(1);

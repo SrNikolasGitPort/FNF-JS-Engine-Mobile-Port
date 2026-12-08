@@ -16,6 +16,10 @@ class TouchButton extends FlxSprite
 
 	public var hitPadding:Float = 0;
 
+	public var startOnly:Bool = false;
+
+	public var followColumn:Bool = false;
+
 	public var keyCode:Int = -1;
 
 	public var sticky:Bool = false;
@@ -57,6 +61,11 @@ class TouchButton extends FlxSprite
 		updateHitbox();
 		baseX = scale.x;
 		baseY = scale.y;
+	}
+
+	public inline function containsColumn(px:Float):Bool
+	{
+		return px >= x && px < x + width;
 	}
 
 	public inline function containsView(px:Float, py:Float):Bool

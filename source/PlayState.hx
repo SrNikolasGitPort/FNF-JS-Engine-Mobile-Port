@@ -770,6 +770,7 @@ class PlayState extends MusicBeatState
 						quotes.splice(1, quotesToRemove);
 
 				}
+				quotes[1] = Std.parseFloat(Std.string(quotes[1]));
 				ratingStuff.push(quotes);
 			}
 		}
@@ -3181,7 +3182,13 @@ class PlayState extends MusicBeatState
 		}
 		if(botplayTxt != null && cpuControlled && !botplayUsed) botplayUsed = true;
 
-		if (controls.PAUSE && startedCountdown && canPause && !heyStopTrying)
+		#if android
+		final backPressed = FlxG.android.justPressed.BACK || FlxG.keys.justPressed.ESCAPE;
+		#else
+		final backPressed = false;
+		#end
+
+		if ((controls.PAUSE || backPressed) && startedCountdown && canPause && !heyStopTrying)
 		{
 			final ret:Dynamic = callOnLuas('onPause', [], false);
 			if(ret != FunkinLua.Function_Stop)
