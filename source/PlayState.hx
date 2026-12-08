@@ -6069,9 +6069,11 @@ class PlayState extends MusicBeatState
 					}
 					else
 					{
+						ratingName = ratingStuff[Std.int(Math.max(0, ratingStuff.length - 2))][0];
 						for (i in 0...ratingStuff.length-1)
 						{
-							if(ratingPercent < ratingStuff[i][1])
+							final limit:Float = Std.parseFloat(Std.string(ratingStuff[i][1]));
+							if(ratingPercent < limit)
 							{
 								ratingName = ratingStuff[i][0];
 								break;
