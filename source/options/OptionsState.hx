@@ -78,7 +78,7 @@ class OptionsState extends MusicBeatState
   override function create()
   {
     #if mobile
-    mobilePadMode = RESETTABLE;
+    mobilePadMode = FULL;
     #end
     #if mobile
     if (onPlayState)
@@ -164,7 +164,7 @@ class OptionsState extends MusicBeatState
       subCamera.visible = true;
     #if mobile
     if (mobilePadMode == NOTES)
-      setPad(RESETTABLE);
+      setPad(FULL);
     #end
     super.closeSubState();
     ClientPrefs.saveSettings();

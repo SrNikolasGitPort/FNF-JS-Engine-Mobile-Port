@@ -101,9 +101,10 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 				final name = node.get('id');
 				if (name == null || !IDS.exists(name) || !wants(cfg, name))
 					continue;
-				final size = Std.parseInt(node.get('size') ?? '108') ?? 108;
-				final button = new TouchButton(Std.parseFloat(node.get('x') ?? '0'), Std.parseFloat(node.get('y') ?? '0'), IDS.get(name),
-					MobileImages.get(node.get('image') ?? 'button_a'), size, size);
+				final row = mode == FREEPLAY && node.exists('rowX');
+				final size = Std.parseInt(node.get(row ? 'rowSize' : 'size') ?? '108') ?? 108;
+				final button = new TouchButton(Std.parseFloat(node.get(row ? 'rowX' : 'x') ?? '0'), Std.parseFloat(node.get(row ? 'rowY' : 'y') ?? '0'),
+					IDS.get(name), MobileImages.get(node.get('image') ?? 'button_a'), size, size);
 				button.hitPadding = 8;
 				add(button);
 				assign(name, button);

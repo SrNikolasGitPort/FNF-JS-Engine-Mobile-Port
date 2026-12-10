@@ -122,6 +122,8 @@ class Main extends Sprite
     #if mobile
     FlxG.signals.postStateSwitch.add(MobileControls.onStateSwitched);
     FlxG.signals.postStateSwitch.add(keepPlaceholder);
+    FlxG.signals.postStateSwitch.add(placeFps);
+    FlxG.signals.gameResized.add((_, _) -> placeFps());
     #end
     @:privateAccess {
       final soundFrontEnd:flixel.system.frontEnds.SoundFrontEnd = new objects.CustomSoundTray.CustomSoundFrontEnd();
@@ -169,6 +171,14 @@ class Main extends Sprite
 
       if (FlxG.game != null) resetSpriteCache(FlxG.game);
     });
+  }
+
+  static function placeFps():Void
+  {
+    if (fpsVar == null)
+      return;
+    fpsVar.x = FlxG.game.x + 3;
+    fpsVar.y = FlxG.game.y + 3;
   }
 
   static function keepPlaceholder():Void

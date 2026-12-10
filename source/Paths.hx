@@ -302,8 +302,13 @@ class Paths
         return levelPath;
       }
     }
-    // trace(getPreloadPath(file));
-    return getPreloadPath(file);
+    final preloadPath:String = getPreloadPath(file);
+    if (currentLevel == null && !OpenFlAssets.exists(preloadPath, type))
+    {
+      final sharedPath:String = getLibraryPathForce(file, 'shared');
+      if (OpenFlAssets.exists(sharedPath, type)) return sharedPath;
+    }
+    return preloadPath;
   }
 
   public static inline function readDirectory(path:String):Array<String>

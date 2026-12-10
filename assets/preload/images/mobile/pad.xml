@@ -2,18 +2,19 @@
 <!--
 	Buttons of the menu pad. x, y and size are in game pixels (the game is 1280x720).
 	image: a png from this folder (no extension). Every button is a square.
+	rowX, rowY and rowSize place the button in the Freeplay row.
 	Which buttons show up in each menu is decided by the code, this file only says where they are.
 -->
 <pad>
-	<button id="up"      image="arrow_up"      x="164"  y="336" size="108"/>
-	<button id="down"    image="arrow_down"    x="164"  y="552" size="108"/>
-	<button id="left"    image="arrow_left"    x="56"   y="444" size="108"/>
-	<button id="right"   image="arrow_right"   x="272"  y="444" size="108"/>
-	<button id="a"       image="button_a"      x="1112" y="548" size="112"/>
-	<button id="b"       image="button_b"      x="988"  y="548" size="112"/>
-	<button id="y"       image="button_y"      x="1112" y="424" size="112"/>
-	<button id="x"       image="button_x"      x="988"  y="424" size="112"/>
-	<button id="c"       image="button_c"      x="1112" y="300" size="112"/>
-	<button id="z"       image="button_z"      x="988"  y="300" size="112"/>
-	<button id="editors" image="button_editors" x="988"  y="424" size="112"/>
+	<button id="up"      image="arrow_up"      x="116"  y="380" size="108"/>
+	<button id="down"    image="arrow_down"    x="116"  y="596" size="108"/>
+	<button id="left"    image="arrow_left"    x="8"    y="488" size="108"/>
+	<button id="right"   image="arrow_right"   x="224"  y="488" size="108"/>
+	<button id="a"       image="button_a"      x="1160" y="592" size="112" rowX="1172" rowY="604" rowSize="100"/>
+	<button id="b"       image="button_b"      x="1036" y="592" size="112" rowX="1064" rowY="604" rowSize="100"/>
+	<button id="y"       image="button_y"      x="1160" y="472" size="112" rowX="740"  rowY="604" rowSize="100"/>
+	<button id="x"       image="button_x"      x="1036" y="472" size="112" rowX="632"  rowY="604" rowSize="100"/>
+	<button id="c"       image="button_c"      x="1160" y="352" size="112" rowX="956"  rowY="604" rowSize="100"/>
+	<button id="z"       image="button_z"      x="1036" y="352" size="112" rowX="848"  rowY="604" rowSize="100"/>
+	<button id="editors" image="button_editors" x="1036" y="472" size="112"/>
 </pad>
