@@ -30,6 +30,11 @@ class PauseSubState extends MusicBeatSubstate
 	{
 		if(CoolUtil.difficulties.length < 2) menuItemsOG.remove('Change Difficulty'); //No need to change difficulty if there is only one!
 
+		#if mobile
+		if (!ClientPrefs.antiCheatEnable)
+			menuItemsOG.insert(menuItemsOG.indexOf('Options'), 'Chart Editor');
+		#end
+
 		if(PlayState.chartingMode)
 		{
 			menuItemsOG.insert(2, 'Leave Charting Mode');
@@ -247,9 +252,8 @@ class PauseSubState extends MusicBeatSubstate
 					close();
 					PlayState.instance.finishSong(true);
 				case 'Chart Editor':
-					FlxG.switchState(editors.ChartingState.new);
 					MusicBeatState.windowNameSuffix = " - Chart Editor";
-					PlayState.chartingMode = true;
+					PlayState.instance.openChartEditor();
 				case "Change Gameplay Settings":
 					persistentUpdate = false;
 					openSubState(new GameplayChangersSubstate());
