@@ -12,6 +12,7 @@ typedef KeySpec =
 {
 	var image:String;
 	var key:Int;
+	var label:String;
 	@:optional var sticky:Bool;
 }
 
@@ -19,7 +20,7 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 {
 	static var collapsed:Bool = false;
 
-	static inline var SIZE:Int = 68;
+	static inline var SIZE:Int = 72;
 	static inline var GAP:Int = 6;
 	static inline var MARGIN:Int = 10;
 	static inline var PER_ROW:Int = 7;
@@ -30,41 +31,50 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	var toggleId:Int;
 	var enabled:Bool = true;
 
-	static function k(image:String, key:FlxKey, sticky:Bool = false):KeySpec
-		return {image: image.startsWith('arrow_') ? image : 'key_' + image, key: key, sticky: sticky};
+	static function k(image:String, key:FlxKey, label:String, sticky:Bool = false):KeySpec
+		return {image: image.startsWith('arrow_') ? image : 'key_' + image, key: key, label: label, sticky: sticky};
+
+	static function arrows(left:String, right:String, up:String, down:String):Array<KeySpec>
+		return [k('arrow_up', UP, up), k('arrow_down', DOWN, down), k('arrow_left', LEFT, left), k('arrow_right', RIGHT, right)];
 
 	public static function presetFor(name:String):Null<Array<KeySpec>>
 	{
-		final arrows = [k('arrow_up', UP), k('arrow_down', DOWN), k('arrow_left', LEFT), k('arrow_right', RIGHT)];
 		return switch (name)
 		{
 			case 'editors.ChartingState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E),
-					k('z', Z), k('x', X), k('r', R), k('tab', TAB), k('enter', ENTER),
-					k('ctrl', CONTROL, true), k('shift', SHIFT, true), k('alt', ALT, true),
-				].concat(arrows);
+					k('space', SPACE, 'Play'), k('w', W, 'Rewind'), k('s', S, 'Forward'), k('a', A, 'Prev Sec'), k('d', D, 'Next Sec'),
+					k('q', Q, 'Sustain-'), k('e', E, 'Sustain+'), k('z', Z, 'Zoom -'), k('x', X, 'Zoom +'), k('r', R, 'Reset Sec'),
+					k('tab', TAB, 'Next Tab'), k('enter', ENTER, 'Test'), k('ctrl', CONTROL, 'Select', true), k('shift', SHIFT, 'Fast', true),
+					k('alt', ALT, 'Type', true),
+				].concat(arrows('Snap -', 'Snap +', 'Step -', 'Step +'));
 			case 'editors.CharacterEditorState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E), k('r', R), k('t', T),
-					k('i', I), k('j', J), k('k', K), k('l', L), k('shift', SHIFT, true),
-				].concat(arrows);
+					k('space', SPACE, 'Replay'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Frame -'), k('d', D, 'Frame +'),
+					k('q', Q, 'Zoom -'), k('e', E, 'Zoom +'), k('r', R, 'Reset Cam'), k('t', T, 'Clear Off'), k('i', I, 'Cam Up'),
+					k('j', J, 'Cam Left'), k('k', K, 'Cam Down'), k('l', L, 'Cam Right'), k('shift', SHIFT, 'Fast', true),
+				].concat(arrows('Off Left', 'Off Right', 'Off Up', 'Off Down'));
 			case 'editors.DialogueCharacterEditorState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E), k('r', R), k('h', H),
-					k('i', I), k('j', J), k('k', K), k('l', L), k('enter', ENTER), k('shift', SHIFT, true),
-				].concat(arrows);
+					k('space', SPACE, 'Play Anim'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Idle Left'), k('d', D, 'Idle Right'),
+					k('q', Q, 'Zoom -'), k('e', E, 'Zoom +'), k('r', R, 'Reset'), k('h', H, 'Ghosts'), k('i', I, 'Move Up'),
+					k('j', J, 'Move Left'), k('k', K, 'Move Down'), k('l', L, 'Move Right'), k('enter', ENTER, 'Confirm'), k('shift', SHIFT, 'Fast', true),
+				].concat(arrows('Loop Left', 'Loop Right', 'Loop Up', 'Loop Down'));
 			case 'editors.DialogueEditorState':
-				[k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('o', O), k('p', P), k('enter', ENTER)];
+				[
+					k('space', SPACE, 'Replay'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Prev Line'), k('d', D, 'Next Line'),
+					k('o', O, 'Delete'), k('p', P, 'Add Line'), k('enter', ENTER, 'Confirm'),
+				];
 			case 'editors.WeekEditorState':
-				[k('enter', ENTER), k('arrow_up', UP), k('arrow_down', DOWN)];
+				[k('enter', ENTER, 'Confirm'), k('arrow_up', UP, 'Up'), k('arrow_down', DOWN, 'Down')];
 			case 'editors.MenuCharacterEditorState':
-				[k('space', SPACE), k('enter', ENTER), k('shift', SHIFT, true)].concat(arrows);
+				[k('space', SPACE, 'Anim'), k('enter', ENTER, 'Confirm'), k('shift', SHIFT, 'x10', true)].concat(arrows('Move Left', 'Move Right', 'Move Up', 'Move Down'));
 			case 'editors.NoteSplashDebugState':
 				[
-					k('space', SPACE), k('w', W), k('s', S), k('a', A), k('d', D), k('q', Q), k('e', E),
-					k('c', C), k('v', V), k('enter', ENTER), k('ctrl', CONTROL, true), k('shift', SHIFT, true),
-				].concat(arrows);
+					k('space', SPACE, 'Play'), k('w', W, 'Anim +'), k('s', S, 'Anim -'), k('a', A, 'Prev Note'), k('d', D, 'Next Note'),
+					k('q', Q, 'Frame -'), k('e', E, 'Frame +'), k('c', C, 'Copy'), k('v', V, 'Paste'), k('enter', ENTER, 'Save'),
+					k('ctrl', CONTROL, 'Ctrl', true), k('shift', SHIFT, 'x10', true),
+				].concat(arrows('Off Left', 'Off Right', 'Off Up', 'Off Down'));
 			default: null;
 		}
 	}
@@ -83,6 +93,7 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			final s = spec[i];
 			final button = new TouchButton(x0 + col * (SIZE + GAP), y0 - (rows - 1 - row) * (SIZE + GAP), MobileInput.allocId(), MobileImages.get(s.image), SIZE, SIZE);
 			button.sticky = s.sticky == true;
+			button.setCaption(s.label);
 			MobileInput.bindKey(button, s.key);
 			button.setIdleAlpha(alpha);
 			keys.push(button);

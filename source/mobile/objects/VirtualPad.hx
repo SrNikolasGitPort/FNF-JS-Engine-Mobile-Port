@@ -65,6 +65,18 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 		'up' => UP, 'down' => DOWN, 'left' => LEFT, 'right' => RIGHT, 'a' => A, 'b' => B, 'x' => X, 'y' => Y, 'c' => C, 'z' => Z, 'editors' => X
 	];
 
+	static function hintsFor(mode:PadMode):Map<String, String>
+	{
+		return switch (mode)
+		{
+			case FREEPLAY: ['x' => 'Listen', 'y' => 'Reset', 'z' => 'Fast', 'c' => 'Modifiers', 'a' => 'Play', 'b' => 'Back'];
+			case STORY: ['x' => 'Modifiers', 'y' => 'Reset', 'a' => 'Select', 'b' => 'Back'];
+			case MAIN: ['editors' => 'Editors', 'a' => 'Select', 'b' => 'Back'];
+			case RESETTABLE | NOTES: ['y' => 'Reset', 'a' => 'Select', 'b' => 'Back'];
+			default: [];
+		}
+	}
+
 	public static function configFor(mode:PadMode):PadConfig
 	{
 		return switch (mode)
@@ -90,6 +102,7 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 		super();
 		this.mode = mode;
 		final cfg = configFor(mode);
+		final hints = hintsFor(mode);
 
 		final text = MobileImages.readText('pad.xml');
 		final root = text == null ? null : try Xml.parse(text).firstElement() catch (e:Dynamic) null;
@@ -106,6 +119,7 @@ class VirtualPad extends FlxTypedGroup<TouchButton>
 				final button = new TouchButton(Std.parseFloat(node.get(row ? 'rowX' : 'x') ?? '0'), Std.parseFloat(node.get(row ? 'rowY' : 'y') ?? '0'),
 					IDS.get(name), MobileImages.get(node.get('image') ?? 'button_a'), size, size);
 				button.hitPadding = 8;
+				button.setCaption(hints.get(name));
 				add(button);
 				assign(name, button);
 			}

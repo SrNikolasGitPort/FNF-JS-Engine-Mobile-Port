@@ -2,6 +2,8 @@ package mobile.objects;
 
 import flixel.FlxSprite;
 import flixel.graphics.FlxGraphic;
+import flixel.text.FlxText;
+import flixel.util.FlxColor;
 import mobile.MobileInput;
 
 class TouchButton extends FlxSprite
@@ -31,6 +33,8 @@ class TouchButton extends FlxSprite
 
 	public var pressedScale:Float = 0.92;
 
+	var caption:FlxText;
+
 	var wasPressed:Bool = false;
 	var baseX:Float = 1;
 	var baseY:Float = 1;
@@ -53,6 +57,38 @@ class TouchButton extends FlxSprite
 		alpha = idleAlpha;
 		antialiasing = true;
 		MobileInput.register(this);
+	}
+
+	public function setCaption(text:String):Void
+	{
+		if (text == null || text == '')
+		{
+			if (caption != null)
+				caption.destroy();
+			caption = null;
+			return;
+		}
+		if (caption == null)
+		{
+			caption = new FlxText(0, 0, Std.int(width), text, Std.int(Math.max(10, Math.round(width * 0.16))));
+			caption.setFormat(Paths.font('vcr.ttf'), caption.size, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+			caption.borderSize = 1.5;
+			caption.scrollFactor.set();
+		}
+		else
+			caption.text = text;
+	}
+
+	override function draw():Void
+	{
+		super.draw();
+		if (caption == null || alpha <= 0.01)
+			return;
+		caption.x = x;
+		caption.y = y + height - caption.height - 3;
+		caption.alpha = Math.min(1, alpha + 0.3);
+		caption.cameras = cameras;
+		caption.draw();
 	}
 
 	public function fit(w:Int, h:Int):Void
@@ -96,6 +132,9 @@ class TouchButton extends FlxSprite
 	{
 		MobileInput.unregister(this);
 		MobileInput.freeId(id);
+		if (caption != null)
+			caption.destroy();
+		caption = null;
 		super.destroy();
 	}
 }
