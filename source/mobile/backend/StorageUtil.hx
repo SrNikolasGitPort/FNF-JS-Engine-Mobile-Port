@@ -23,11 +23,7 @@ class StorageUtil
 
 	public static function renderDirectory():String
 	{
-		#if android
-		return hasAccess() ? '/storage/emulated/0/Movies/JS Engine/' : directory + 'renders/';
-		#else
 		return directory + 'renders/';
-		#end
 	}
 
 	public static function hasAccess():Bool
