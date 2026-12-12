@@ -1,4 +1,5 @@
 name: iOS build
+run-name: IPA - ${{ github.event.head_commit.message || github.ref_name }}
 
 # Builds an UNSIGNED iPhone/iPad app (.ipa) and fake-signs it with ldid so it can be sideloaded
 # (AltStore / Sideloadly / TrollStore). Runs by hand: Actions > iOS build > Run workflow.
