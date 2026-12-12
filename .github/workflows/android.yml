@@ -194,6 +194,7 @@ jobs:
           name: build-log
           path: build.log
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Find the APK
         run: |
@@ -221,6 +222,7 @@ jobs:
         with:
           name: android-apk
           path: out/${{ env.APK_NAME }}
+          retention-days: 1
 
       - name: Move the MobilePort tag to this commit (so "Source code" in the release matches the APK)
         if: ${{ github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == 'mobile-port' }}
