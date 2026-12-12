@@ -73,7 +73,28 @@ class MobileOptionsSubState extends BaseOptionsMenu
 		option.onChange = mobile.backend.ScreenTimeout.apply;
 		addOption(option);
 
+		option = new Option('FPS Info Size', 'How big the FPS counter and its info are.\nIt follows the size of your screen, so 100% looks the same on every phone.', 'fpsInfoSize', 'int', 100);
+		option.minValue = 50;
+		option.maxValue = 250;
+		option.changeValue = 10;
+		option.scrollSpeed = 60;
+		option.displayFormat = '%v%';
+		option.onChange = refreshFps;
+		addOption(option);
+
+		option = new Option('Show Device Info', 'Adds your device name, Android version and 32/64 bits under the FPS counter.', 'showDeviceInfo', 'bool', false);
+		option.onChange = refreshFps;
+		addOption(option);
+
 		super();
+	}
+
+	function refreshFps():Void
+	{
+		if (Main.fpsVar == null)
+			return;
+		Main.fpsVar.fit();
+		Main.fpsVar.updateText();
 	}
 
 	function refresh():Void

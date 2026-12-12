@@ -10,6 +10,8 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var hideHitboxHints:Bool = false;
 	public static var hidePauseButton:Bool = false;
 	public static var screensaver:Bool = false;
+	public static var fpsInfoSize:Int = 100;
+	public static var showDeviceInfo:Bool = false;
 	public static var extraButtons:Int = 0;
 	public static var extraPosition:String = 'Bottom';
 	public static var extraKey1:String = 'Space';

@@ -39,22 +39,104 @@ class DeviceInfo
 		return Std.int(Math.max(30, Math.min(best, 240)));
 	}
 
+	static function readProc(path:String):Null<String>
+	{
+		try
+		{
+			final file = sys.io.File.read(path, false);
+			final text = file.readAll().toString();
+			file.close();
+			return text;
+		}
+		catch (e:Dynamic)
+			return null;
+	}
+
+	static function kbOf(text:Null<String>, key:String):Float
+	{
+		if (text == null)
+			return -1;
+		for (line in text.split('\n'))
+			if (StringTools.startsWith(line, key))
+			{
+				final parts = line.split(' ').filter(part -> part != '');
+				if (parts.length > 1)
+					return Std.parseFloat(parts[1]);
+			}
+		return -1;
+	}
+
+	static var ramMB:Int = 0;
+
 	public static function totalRamMB():Int
 	{
 		#if android
-		try
+		if (ramMB == 0)
 		{
-			for (line in sys.io.File.getContent('/proc/meminfo').split('\n'))
-				if (StringTools.startsWith(line, 'MemTotal:'))
-				{
-					final parts = line.split(' ').filter(part -> part != '');
-					return Std.int(Std.parseInt(parts[1]) / 1024);
-				}
+			final kb = kbOf(readProc('/proc/meminfo'), 'MemTotal:');
+			ramMB = kb > 0 ? Std.int(kb / 1024) : 4096;
 		}
-		catch (e:Dynamic)
-			trace('could not read the total memory: $e');
-		#end
+		return ramMB;
+		#else
 		return 4096;
+		#end
+	}
+
+	static var pssWorks:Bool = true;
+
+	public static function appMemory():Float
+	{
+		#if android
+		if (pssWorks)
+		{
+			final kb = kbOf(readProc('/proc/self/smaps_rollup'), 'Pss:');
+			if (kb > 0)
+				return kb * 1024;
+			pssWorks = false;
+		}
+		#end
+		return debug.mem.GetTotalMemory.getCurrentRSS();
+	}
+
+	static var cachedName:Null<String>;
+	static var cachedSystem:Null<String>;
+
+	public static function deviceName():String
+	{
+		if (cachedName == null)
+		{
+			cachedName = 'Unknown';
+			#if android
+			try
+			{
+				cachedName = lime.system.JNI.createStaticMethod('com/sranaiko/device/Info', 'model', '()Ljava/lang/String;')();
+			}
+			catch (e:Dynamic)
+				trace('could not read the device name: $e');
+			#end
+		}
+		return cachedName;
+	}
+
+	public static function systemLabel():String
+	{
+		if (cachedSystem == null)
+		{
+			final bits = is32Bit ? '32-bit' : '64-bit';
+			#if android
+			var release = '';
+			try
+			{
+				release = lime.system.JNI.createStaticMethod('com/sranaiko/device/Info', 'release', '()Ljava/lang/String;')();
+			}
+			catch (e:Dynamic)
+				trace('could not read the android version: $e');
+			cachedSystem = 'Android ' + release + ' - ' + bits;
+			#else
+			cachedSystem = lime.system.System.platformName + ' ' + lime.system.System.platformVersion + ' - ' + bits;
+			#end
+		}
+		return cachedSystem;
 	}
 
 	public static function tightenMemory():Void

@@ -175,10 +175,8 @@ class Main extends Sprite
 
   static function placeFps():Void
   {
-    if (fpsVar == null)
-      return;
-    fpsVar.x = FlxG.game.x + 3;
-    fpsVar.y = FlxG.game.y + 3;
+    if (fpsVar != null)
+      fpsVar.fit();
   }
 
   static function keepPlaceholder():Void
