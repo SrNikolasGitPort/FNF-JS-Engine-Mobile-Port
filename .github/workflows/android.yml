@@ -39,7 +39,7 @@ permissions:
   contents: write
 
 env:
-  RELEASE_NAME: "FNF': JS Engine - Mobile Port (Android + iOS)"
+  RELEASE_NAME: "FNF': JS Engine - Mobile Port - Final Update Port"
   APK_NAME: JS-Android.apk
 
 concurrency:
