@@ -251,4 +251,30 @@ jobs:
             - Mods go in the Files app: On My iPhone > FNF': JS Engine > JSEMobile > mods.
             - Built from the same source; not tested on every device yet.
 
+            ## Port Rework - JS Engine 1.51.1
+
+            **Controls**
+            - New square menu buttons, each one labeled with what it does. In Freeplay, XYZ sit on top of CBA.
+            - Hitbox lanes follow your finger when you slide, and sliding over the pause button no longer pauses.
+            - Extra Buttons (1 to 4), at the bottom, top or middle, with the key you choose.
+            - On-screen keyboard in every editor with only the keys that editor needs.
+            - Touch controls hide when a keyboard is connected and come back when it is unplugged.
+            - The Back button pauses the song. Chart Editor in Pause is an optional setting in Mobile Options.
+            - Crash screen and Render Mode end screen only need a tap.
+
+            **Mobile Options**
+            - Screen mode, pad and hitbox opacity, hitbox position, hide the pause button.
+            - FPS Info Size and Show Device Info (device name, Android version and 32/64-bit). The FPS counter stays fixed after the black bars.
+
+            **Performance**
+            - First launch uses your screen's refresh rate (60/90/120 etc.), you can change it in the options.
+            - Less memory used in gameplay, adjusted to the RAM of your phone.
+            - The first-launch screen now shows which file is being prepared.
+
+            **Render Mode**
+            - MP4 with audio (Inst + Voices) on Android and iOS. Videos are saved in the Port folder, inside `renders`.
+
+            **Fixes**
+            - Note Skins and Graphics options load correctly and no longer crash.
+
             Credits: Sr Naiko (main porter) - https://youtube.com/@srnaikoxz
