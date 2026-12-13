@@ -31,7 +31,7 @@ class PauseSubState extends MusicBeatSubstate
 		if(CoolUtil.difficulties.length < 2) menuItemsOG.remove('Change Difficulty'); //No need to change difficulty if there is only one!
 
 		#if mobile
-		if (!ClientPrefs.antiCheatEnable)
+		if (ClientPrefs.chartEditorInPause && !ClientPrefs.antiCheatEnable)
 			menuItemsOG.insert(menuItemsOG.indexOf('Options'), 'Chart Editor');
 		#end
 
