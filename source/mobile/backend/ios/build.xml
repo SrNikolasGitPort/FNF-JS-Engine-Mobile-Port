@@ -4,6 +4,7 @@
     <compilervalue name="-I" value="${SRMP4_DIR}/include/" />
   </files>
   <files id="srmp4">
+    <compilervalue name="-I" value="${SRMP4_DIR}/include/" />
     <compilerflag value="-fobjc-arc" />
     <file name="${SRMP4_DIR}/Mp4Writer.mm" />
   </files>
