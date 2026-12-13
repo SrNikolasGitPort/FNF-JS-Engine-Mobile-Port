@@ -168,6 +168,9 @@ class FPSCounter extends TextField
     #end
     if (ClientPrefs.debugInfo)
     {
+      #if mobile
+      out += '\n' + mobile.backend.DeviceInfo.memoryBreakdown();
+      #end
       out += '\nCurrent state: ${Type.getClassName(Type.getClass(FlxG.state))}';
       if (FlxG.state.subState != null) out += '\nCurrent substate: ${Type.getClassName(Type.getClass(FlxG.state.subState))}';
       if (LimeSystem.platformName == LimeSystem.platformVersion
