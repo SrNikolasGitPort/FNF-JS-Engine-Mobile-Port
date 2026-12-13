@@ -143,7 +143,7 @@ class DeviceInfo
 	{
 		#if cpp
 		final ram = totalRamMB();
-		cpp.vm.Gc.setTargetFreeSpacePercentage(ram <= 3072 ? 15 : (ram <= 6144 ? 25 : 40));
+		cpp.vm.Gc.setTargetFreeSpacePercentage(ram <= 2560 ? 8 : (ram <= 3072 ? 15 : (ram <= 6144 ? 25 : 40)));
 		#end
 	}
 

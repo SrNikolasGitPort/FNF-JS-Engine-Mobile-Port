@@ -383,16 +383,6 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			FlxG.save.data.gpuCacheFixed = true;
 			FlxG.save.flush();
 		}
-		if (FlxG.save.data.lowRamApplied != true)
-		{
-			if (FlxG.save.data.refreshApplied != true && mobile.backend.DeviceInfo.totalRamMB() <= 3072)
-			{
-				lowQuality = true;
-				FlxG.save.data.lowQuality = true;
-			}
-			FlxG.save.data.lowRamApplied = true;
-			FlxG.save.flush();
-		}
 		if (FlxG.save.data.refreshApplied != true)
 		{
 			framerate = mobile.backend.DeviceInfo.maxRefreshRate();
