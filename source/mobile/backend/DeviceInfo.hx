@@ -1,8 +1,5 @@
 package mobile.backend;
 
-import flixel.FlxG;
-import utils.MemoryUtil;
-
 class DeviceInfo
 {
 	public static var is32Bit(get, never):Bool;
@@ -154,36 +151,6 @@ class DeviceInfo
 	{
 		#if cpp
 		cpp.vm.Gc.setTargetFreeSpacePercentage(100);
-		#end
-	}
-
-	@:access(flixel.system.frontEnds.BitmapFrontEnd._cache)
-	public static function memoryBreakdown():String
-	{
-		#if cpp
-		final heap = cpp.vm.Gc.memInfo(cpp.vm.Gc.MEM_INFO_USAGE);
-		var textures = 0;
-		var texturePixels = 0.0;
-		for (graphic in FlxG.bitmap._cache)
-		{
-			if (graphic == null)
-				continue;
-			textures++;
-			texturePixels += graphic.width * graphic.height;
-		}
-		var sounds = 0;
-		var soundBytes = 0.0;
-		for (sound in Paths.currentTrackedSounds)
-		{
-			@:privateAccess final buffer = sound == null ? null : sound.__buffer;
-			if (buffer == null || buffer.data == null)
-				continue;
-			sounds++;
-			soundBytes += buffer.data.length;
-		}
-		return 'Heap: ' + MemoryUtil.formatMemory(heap) + '\nTextures: ' + textures + ' (' + MemoryUtil.formatMemory(texturePixels * 4) + ')\nAudio: ' + sounds + ' (' + MemoryUtil.formatMemory(soundBytes) + ')';
-		#else
-		return '';
 		#end
 	}
 }
