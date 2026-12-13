@@ -1,4 +1,4 @@
-package com.sranaiko.input;
+package com.jsengine.mobile.input;
 
 import android.view.InputDevice;
 

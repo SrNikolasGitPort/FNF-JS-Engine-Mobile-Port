@@ -13,9 +13,9 @@ class MobileRecorder
 	final fps:Int;
 
 	#if android
-	static final jBegin = lime.system.JNI.createStaticMethod('com/sranaiko/render/Mp4Encoder', 'begin', '(Ljava/lang/String;IIII)Z');
-	static final jFrame = lime.system.JNI.createStaticMethod('com/sranaiko/render/Mp4Encoder', 'frame', '(Ljava/lang/String;I)Z');
-	static final jFinish = lime.system.JNI.createStaticMethod('com/sranaiko/render/Mp4Encoder', 'finish', '(Ljava/lang/String;Ljava/lang/String;II)Z');
+	static final jBegin = lime.system.JNI.createStaticMethod('com/jsengine/mobile/render/Mp4Encoder', 'begin', '(Ljava/lang/String;IIII)Z');
+	static final jFrame = lime.system.JNI.createStaticMethod('com/jsengine/mobile/render/Mp4Encoder', 'frame', '(Ljava/lang/String;I)Z');
+	static final jFinish = lime.system.JNI.createStaticMethod('com/jsengine/mobile/render/Mp4Encoder', 'finish', '(Ljava/lang/String;Ljava/lang/String;II)Z');
 
 	final tempDir:String;
 	final pcm:sys.io.FileOutput;

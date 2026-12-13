@@ -1,4 +1,4 @@
-package com.sranaiko.render;
+package com.jsengine.mobile.render;
 
 import android.media.Image;
 import android.media.MediaCodec;

@@ -1,4 +1,4 @@
-package com.sranaiko.device;
+package com.jsengine.mobile.device;
 
 import android.os.Build;
 

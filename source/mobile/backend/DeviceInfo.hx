@@ -109,7 +109,7 @@ class DeviceInfo
 			#if android
 			try
 			{
-				cachedName = lime.system.JNI.createStaticMethod('com/sranaiko/device/Info', 'model', '()Ljava/lang/String;')();
+				cachedName = lime.system.JNI.createStaticMethod('com/jsengine/mobile/device/Info', 'model', '()Ljava/lang/String;')();
 			}
 			catch (e:Dynamic)
 				trace('could not read the device name: $e');
@@ -127,7 +127,7 @@ class DeviceInfo
 			var release = '';
 			try
 			{
-				release = lime.system.JNI.createStaticMethod('com/sranaiko/device/Info', 'release', '()Ljava/lang/String;')();
+				release = lime.system.JNI.createStaticMethod('com/jsengine/mobile/device/Info', 'release', '()Ljava/lang/String;')();
 			}
 			catch (e:Dynamic)
 				trace('could not read the android version: $e');

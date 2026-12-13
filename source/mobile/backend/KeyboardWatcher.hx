@@ -7,7 +7,7 @@ class KeyboardWatcher
 	static var started:Bool = false;
 
 	#if android
-	static final jConnected = lime.system.JNI.createStaticMethod('com/sranaiko/input/Keyboards', 'connected', '()Z');
+	static final jConnected = lime.system.JNI.createStaticMethod('com/jsengine/mobile/input/Keyboards', 'connected', '()Z');
 	static var nextCheck:Float = 0;
 	#end
 
