@@ -1,0 +1,13 @@
+<xml>
+  <set name="SRMP4_DIR" value="${this_dir}" />
+  <files id="haxe">
+    <compilervalue name="-I" value="${SRMP4_DIR}/include/" />
+  </files>
+  <files id="srmp4">
+    <compilerflag value="-fobjc-arc" />
+    <file name="${SRMP4_DIR}/Mp4Writer.mm" />
+  </files>
+  <target id="haxe">
+    <files id="srmp4" />
+  </target>
+</xml>

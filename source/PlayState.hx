@@ -6219,13 +6219,13 @@ class PlayState extends MusicBeatState
 		ffmpegExists = true;
 
 		var fileName = '$renderPath$prefixName';
-		if(FileSystem.exists(fileName + #if (mobile && !android) '.avi' #else '.mp4' #end)) {
+		if(FileSystem.exists(fileName + '.mp4')) {
 			trace ('Duplicate video found! Adding anti-dupe...');
       fileName += '-' + DateUtils.cleanedDate;
     }
 
 		#if mobile
-		aviPath = fileName + #if android '.mp4' #else '.avi' #end;
+		aviPath = fileName + '.mp4';
 		FlxG.autoPause = false;
 		return;
 		#end

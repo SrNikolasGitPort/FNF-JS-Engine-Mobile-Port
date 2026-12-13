@@ -261,6 +261,18 @@ class Project extends HXProject
 
 		if (isAndroid())
 			configureAndroid();
+		if (isIOS())
+			configureIOS();
+	}
+
+	/**
+	 * iOS specific settings. The Render Mode writes MP4 files with AVFoundation, which needs these two.
+	 * (AVFoundation and AudioToolbox are already linked by Lime's template.)
+	 */
+	function configureIOS()
+	{
+		this.dependencies.push(new Dependency("CoreMedia.framework", ""));
+		this.dependencies.push(new Dependency("CoreVideo.framework", ""));
 	}
 
 	/**
