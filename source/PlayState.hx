@@ -452,9 +452,6 @@ class PlayState extends MusicBeatState
 
 		inline cpp.vm.Gc.enable(ClientPrefs.enableGC || ffmpegMode && !ClientPrefs.noRenderGC); //lagspike prevention
 		inline Paths.clearStoredMemory();
-		#if mobile
-		mobile.backend.DeviceInfo.tightenMemory();
-		#end
 
 		#if sys
 		System.gc();
@@ -2266,6 +2263,10 @@ class PlayState extends MusicBeatState
 	function startSong():Void
 	{
 		startingSong = false;
+
+		#if mobile
+		mobile.backend.DeviceInfo.tightenMemory();
+		#end
 
 		var diff:String = (SONG.specialAudioName.length > 1 ? SONG.specialAudioName : CoolUtil.difficultyString()).toLowerCase();
 		@:privateAccess
