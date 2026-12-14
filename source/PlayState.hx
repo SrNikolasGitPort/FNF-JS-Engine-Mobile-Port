@@ -2264,10 +2264,6 @@ class PlayState extends MusicBeatState
 	{
 		startingSong = false;
 
-		#if mobile
-		mobile.backend.DeviceInfo.tightenMemory();
-		#end
-
 		var diff:String = (SONG.specialAudioName.length > 1 ? SONG.specialAudioName : CoolUtil.difficultyString()).toLowerCase();
 		@:privateAccess
 		if (!ffmpegMode) {
@@ -5637,9 +5633,6 @@ class PlayState extends MusicBeatState
 		FlxG.animationTimeScale = 1;
 		FlxG.sound.music.pitch = 1;
 		cpp.vm.Gc.enable(true);
-		#if mobile
-		mobile.backend.DeviceInfo.relaxMemory();
-		#end
 		KillNotes();
 		unspawnNotes = [];
 		eventNotes = [];

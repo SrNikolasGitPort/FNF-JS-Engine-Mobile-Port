@@ -138,19 +138,4 @@ class DeviceInfo
 		}
 		return cachedSystem;
 	}
-
-	public static function tightenMemory():Void
-	{
-		#if cpp
-		final ram = totalRamMB();
-		cpp.vm.Gc.setTargetFreeSpacePercentage(ram <= 2560 ? 8 : (ram <= 3072 ? 15 : (ram <= 6144 ? 25 : 40)));
-		#end
-	}
-
-	public static function relaxMemory():Void
-	{
-		#if cpp
-		cpp.vm.Gc.setTargetFreeSpacePercentage(100);
-		#end
-	}
 }
