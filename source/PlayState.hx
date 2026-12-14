@@ -2405,8 +2405,17 @@ class PlayState extends MusicBeatState
 				var playerVocals = Paths.voices(curSong, diff, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? "Player" : boyfriend.vocalsFile);
 				vocals.loadEmbedded(playerVocals != null ? playerVocals : Paths.voices(curSong, diff));
 
-				var oppVocals = Paths.voices(curSong, diff, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile);
-				if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
+				var oppFile:String = (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile;
+				try
+				{
+					var oppVocals = Paths.voices(curSong, diff, oppFile);
+					if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
+				}
+				catch(e)
+				{
+					var oppBase = Paths.voices(curSong, '', oppFile);
+					if(oppBase != null) opponentVocals.loadEmbedded(oppBase);
+				}
 			}
 		}
 		catch(e) {}
