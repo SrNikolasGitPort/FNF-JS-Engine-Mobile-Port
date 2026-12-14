@@ -43,6 +43,7 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 		{
 			case 'editors.ChartingState':
 				[
+					k('esc', BACKSPACE, 'Exit'),
 					k('space', SPACE, 'Play'), k('w', W, 'Rewind'), k('s', S, 'Forward'), k('a', A, 'Prev Sec'), k('d', D, 'Next Sec'),
 					k('q', Q, 'Sustain-'), k('e', E, 'Sustain+'), k('z', Z, 'Zoom -'), k('x', X, 'Zoom +'), k('r', R, 'Reset Sec'),
 					k('tab', TAB, 'Next Tab'), k('enter', ENTER, 'Test'), k('ctrl', CONTROL, 'Select', true), k('shift', SHIFT, 'Fast', true),
@@ -50,27 +51,33 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 				].concat(arrows('Snap -', 'Snap +', 'Step -', 'Step +'));
 			case 'editors.CharacterEditorState':
 				[
+					k('esc', ESCAPE, 'Exit'),
 					k('space', SPACE, 'Replay'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Frame -'), k('d', D, 'Frame +'),
 					k('q', Q, 'Zoom -'), k('e', E, 'Zoom +'), k('r', R, 'Reset Cam'), k('t', T, 'Clear Off'), k('i', I, 'Cam Up'),
 					k('j', J, 'Cam Left'), k('k', K, 'Cam Down'), k('l', L, 'Cam Right'), k('shift', SHIFT, 'Fast', true),
 				].concat(arrows('Off Left', 'Off Right', 'Off Up', 'Off Down'));
 			case 'editors.DialogueCharacterEditorState':
 				[
+					k('esc', ESCAPE, 'Exit'),
 					k('space', SPACE, 'Play Anim'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Idle Left'), k('d', D, 'Idle Right'),
 					k('q', Q, 'Zoom -'), k('e', E, 'Zoom +'), k('r', R, 'Reset'), k('h', H, 'Ghosts'), k('i', I, 'Move Up'),
 					k('j', J, 'Move Left'), k('k', K, 'Move Down'), k('l', L, 'Move Right'), k('enter', ENTER, 'Confirm'), k('shift', SHIFT, 'Fast', true),
 				].concat(arrows('Loop Left', 'Loop Right', 'Loop Up', 'Loop Down'));
 			case 'editors.DialogueEditorState':
 				[
+					k('esc', ESCAPE, 'Exit'),
 					k('space', SPACE, 'Replay'), k('w', W, 'Prev Anim'), k('s', S, 'Next Anim'), k('a', A, 'Prev Line'), k('d', D, 'Next Line'),
 					k('o', O, 'Delete'), k('p', P, 'Add Line'), k('enter', ENTER, 'Confirm'),
 				];
 			case 'editors.WeekEditorState':
-				[k('enter', ENTER, 'Confirm'), k('arrow_up', UP, 'Up'), k('arrow_down', DOWN, 'Down')];
+				[k('esc', ESCAPE, 'Exit'), k('enter', ENTER, 'Confirm'), k('arrow_up', UP, 'Up'), k('arrow_down', DOWN, 'Down')];
+			case 'editors.WeekEditorFreeplayState':
+				[k('esc', ESCAPE, 'Exit'), k('enter', ENTER, 'Confirm'), k('arrow_up', UP, 'Up'), k('arrow_down', DOWN, 'Down')];
 			case 'editors.MenuCharacterEditorState':
-				[k('space', SPACE, 'Anim'), k('enter', ENTER, 'Confirm'), k('shift', SHIFT, 'x10', true)].concat(arrows('Move Left', 'Move Right', 'Move Up', 'Move Down'));
+				[k('esc', ESCAPE, 'Exit'), k('space', SPACE, 'Anim'), k('enter', ENTER, 'Confirm'), k('shift', SHIFT, 'x10', true)].concat(arrows('Move Left', 'Move Right', 'Move Up', 'Move Down'));
 			case 'editors.NoteSplashDebugState':
 				[
+					k('esc', ESCAPE, 'Exit'),
 					k('space', SPACE, 'Play'), k('w', W, 'Anim +'), k('s', S, 'Anim -'), k('a', A, 'Prev Note'), k('d', D, 'Next Note'),
 					k('q', Q, 'Frame -'), k('e', E, 'Frame +'), k('c', C, 'Copy'), k('v', V, 'Paste'), k('enter', ENTER, 'Save'),
 					k('ctrl', CONTROL, 'Ctrl', true), k('shift', SHIFT, 'x10', true),

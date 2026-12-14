@@ -39,7 +39,6 @@ permissions:
   contents: write
 
 env:
-  RELEASE_NAME: "FNF': JS Engine - Mobile Port - Final Update Port"
   APK_NAME: JS-Android.apk
 
 concurrency:
@@ -236,45 +235,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event_name == 'workflow_dispatch' && inputs.tag_name || 'MobilePort') }}
-          name: ${{ env.RELEASE_NAME }}
           prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
           files: out/${{ env.APK_NAME }}
-          body: |
-            **FNF': JS Engine - Mobile Port**
-
-            **Android** - `JS-Android.apk`
-            - One APK for every phone: 32-bit (armeabi-v7a) and 64-bit (arm64-v8a). Android 6.0+.
-            - First launch copies the game files out of the APK (about a minute), after that it opens fast.
-            - Mods go in `/storage/emulated/0/.JSEMobile/mods/`.
-
-            **iPhone / iPad** - `JS-iOS.ipa` (unsigned, install with AltStore, Sideloadly or TrollStore)
-            - Mods go in the Files app: On My iPhone > FNF': JS Engine > JSEMobile > mods.
-            - Built from the same source; not tested on every device yet.
-
-            ## Port Rework - JS Engine 1.51.1
-
-            **Controls**
-            - New square menu buttons, each one labeled with what it does. In Freeplay, XYZ sit on top of CBA.
-            - Hitbox lanes follow your finger when you slide, and sliding over the pause button no longer pauses.
-            - Extra Buttons (1 to 4), at the bottom, top or middle, with the key you choose.
-            - On-screen keyboard in every editor with only the keys that editor needs.
-            - Touch controls hide when a keyboard is connected and come back when it is unplugged.
-            - The Back button pauses the song. Chart Editor in Pause is an optional setting in Mobile Options.
-            - Crash screen and Render Mode end screen only need a tap.
-
-            **Mobile Options**
-            - Screen mode, pad and hitbox opacity, hitbox position, hide the pause button.
-            - FPS Info Size and Show Device Info (device name, Android version and 32/64-bit). The FPS counter stays fixed after the black bars.
-
-            **Performance**
-            - First launch uses your screen's refresh rate (60/90/120 etc.), you can change it in the options.
-            - Less memory used in gameplay, adjusted to the RAM of your phone.
-            - The first-launch screen now shows which file is being prepared.
-
-            **Render Mode**
-            - MP4 with audio (Inst + Voices) on Android and iOS. Videos are saved in the Port folder, inside `renders`.
-
-            **Fixes**
-            - Note Skins and Graphics options load correctly and no longer crash.
-
-            Credits: Sr Naiko (main porter) - https://youtube.com/@srnaikoxz

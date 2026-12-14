@@ -458,6 +458,9 @@ class WeekEditorState extends MusicBeatState
 
 	private static var _file:FileReference;
 	public static function loadWeek() {
+		#if mobile
+		return;
+		#end
 		var jsonFilter:FileFilter = new FileFilter('JSON', 'json');
 		_file = new FileReference();
 		_file.addEventListener(Event.SELECT, onLoadComplete);
@@ -529,6 +532,12 @@ class WeekEditorState extends MusicBeatState
 
 	public static function saveWeek(weekFile:WeekFile) {
 		var data:String = Json.stringify(weekFile, "\t");
+		#if mobile
+		var dir:String = mobile.backend.StorageUtil.directory + 'mods/weeks/';
+		if (!sys.FileSystem.exists(dir)) sys.FileSystem.createDirectory(dir);
+		sys.io.File.saveContent(dir + weekFileName + '.json', data);
+		return;
+		#end
 		if (data.length > 0)
 		{
 			_file = new FileReference();
