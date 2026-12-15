@@ -110,6 +110,7 @@ class PlayState extends MusicBeatState
 	public var inst:FlxSound;
 	public var vocals:FlxSound;
 	public var opponentVocals:FlxSound;
+	var voiceDebug:String = null;
 	var intro3:FlxSound;
 	var intro2:FlxSound;
 	var intro1:FlxSound;
@@ -2282,6 +2283,14 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.pitch = playbackRate;
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 
+		if (voiceDebug != null)
+		{
+			var dbg:FlxText = new FlxText(10, 120, FlxG.width - 20, voiceDebug + ' | tocando: ' + opponentVocals.playing + ' | volume: ' + opponentVocals.volume, 16);
+			dbg.cameras = [camHUD];
+			add(dbg);
+			new FlxTimer().start(15, function(_) { remove(dbg); dbg.destroy(); });
+		}
+
 		setSongTime(Math.max(0, startOnTime - 500) + Conductor.offset);
 		startOnTime = 0;
 
@@ -2404,9 +2413,10 @@ class PlayState extends MusicBeatState
 
 				var oppVocals = Paths.voices(curSong, diff, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile);
 				if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
+				voiceDebug = 'dif: ' + diff + ' | oponente: ' + dad.vocalsFile + ' | carregou: ' + (oppVocals != null) + ' | tamanho: ' + opponentVocals.length;
 			}
 		}
-		catch(e) {}
+		catch(e) { voiceDebug = 'erro: ' + e; }
 
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 		FlxG.sound.list.add(vocals);
