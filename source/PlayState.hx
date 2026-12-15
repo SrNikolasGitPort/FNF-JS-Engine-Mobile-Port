@@ -2284,7 +2284,7 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.pitch = playbackRate;
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 
-		if (voiceDebug != null)
+		if (voiceDebug != null && ClientPrefs.voiceLog)
 		{
 			var dbg:FlxText = new FlxText(10, 120, FlxG.width - 20, voiceDebug + ' | tocando: ' + opponentVocals.playing + ' | volume: ' + opponentVocals.volume, 16);
 			dbg.cameras = [camHUD];
