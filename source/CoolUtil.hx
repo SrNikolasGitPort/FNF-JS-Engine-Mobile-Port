@@ -488,7 +488,7 @@ class CoolUtil
 	**/
 	public static function coolError(message:Null<String> = null, title:Null<String> = null):Void
 	{
-		#if !linux
+		#if !(linux || mobile)
 		lime.app.Application.current.window.alert(message, title);
 		#else
 		trace(title + " - " + message, ERROR);

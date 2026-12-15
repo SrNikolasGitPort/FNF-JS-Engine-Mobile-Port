@@ -1098,6 +1098,13 @@ class CharacterEditorState extends MusicBeatState
 		}
 	}
 
+	function hasAtlasData(key:String):Bool
+	{
+		return Paths.fileExists('images/' + key + '.xml', TEXT)
+			|| Paths.fileExists('images/' + key + '.json', TEXT)
+			|| Paths.fileExists('images/' + key + '.txt', TEXT);
+	}
+
 	function reloadCharacterImage()
 	{
 		var lastAnim:String = char.getAnimationName();
@@ -1125,7 +1132,14 @@ class CharacterEditorState extends MusicBeatState
 		else if (Paths.fileExists('images/' + char.imageFile + '.png', IMAGE))
 		{
 			var split:Array<String> = char.imageFile.split(',');
-			var charFrames:FlxAtlasFrames = Paths.getAtlas(split[0].trim());
+			var mainKey:String = split[0].trim();
+			var charFrames:FlxAtlasFrames = hasAtlasData(mainKey) ? Paths.getAtlas(mainKey) : null;
+
+			if(charFrames == null)
+			{
+				CoolUtil.coolError("The image '" + mainKey + ".png' was found but it has no .xml (or .json / .txt) with the same name next to it.", "JS Engine Anti-Crash Tool");
+				return;
+			}
 
 			if(split.length > 1)
 			{
@@ -1134,7 +1148,7 @@ class CharacterEditorState extends MusicBeatState
 				charFrames.addAtlas(original, true);
 				for (i in 1...split.length)
 				{
-					var extraFrames:FlxAtlasFrames = Paths.getAtlas(split[i].trim());
+					var extraFrames:FlxAtlasFrames = hasAtlasData(split[i].trim()) ? Paths.getAtlas(split[i].trim()) : null;
 					if(extraFrames != null)
 						charFrames.addAtlas(extraFrames, true);
 				}
