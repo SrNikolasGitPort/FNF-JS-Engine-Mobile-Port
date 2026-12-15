@@ -2414,27 +2414,11 @@ class PlayState extends MusicBeatState
 
 				var oppFile:String = (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile;
 				var oppVocals:Dynamic = null;
-				var tries:Int = 0;
-				while (tries < 3)
-				{
-					try
-					{
-						voiceStage = 'ler arquivo';
-						oppVocals = Paths.voices(curSong, diff, oppFile);
-						voiceStage = 'criar som';
-						if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
-						break;
-					}
-					catch(e)
-					{
-						tries++;
-						if (tries >= 3) throw e;
-						opponentVocals = new FlxSound();
-						cpp.vm.Gc.run(true);
-						cpp.vm.Gc.compact();
-					}
-				}
-				voiceDebug = 'dif: ' + diff + ' | oponente: ' + dad.vocalsFile + ' | carregou: ' + (oppVocals != null) + ' | tentativas: ' + (tries + 1) + ' | tamanho: ' + opponentVocals.length;
+				voiceStage = 'ler arquivo';
+				oppVocals = Paths.voices(curSong, diff, oppFile);
+				voiceStage = 'criar som';
+				if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
+				voiceDebug = 'dif: ' + diff + ' | oponente: ' + dad.vocalsFile + ' | carregou: ' + (oppVocals != null) + ' | tamanho: ' + opponentVocals.length;
 			}
 		}
 		catch(e) { voiceDebug = 'erro: ' + e + ' | etapa: ' + voiceStage; }
