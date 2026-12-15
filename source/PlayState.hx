@@ -111,6 +111,7 @@ class PlayState extends MusicBeatState
 	public var vocals:FlxSound;
 	public var opponentVocals:FlxSound;
 	var voiceDebug:String = null;
+	var voiceStage:String = '';
 	var intro3:FlxSound;
 	var intro2:FlxSound;
 	var intro1:FlxSound;
@@ -2418,7 +2419,9 @@ class PlayState extends MusicBeatState
 				{
 					try
 					{
+						voiceStage = 'ler arquivo';
 						oppVocals = Paths.voices(curSong, diff, oppFile);
+						voiceStage = 'criar som';
 						if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
 						break;
 					}
@@ -2434,7 +2437,7 @@ class PlayState extends MusicBeatState
 				voiceDebug = 'dif: ' + diff + ' | oponente: ' + dad.vocalsFile + ' | carregou: ' + (oppVocals != null) + ' | tentativas: ' + (tries + 1) + ' | tamanho: ' + opponentVocals.length;
 			}
 		}
-		catch(e) { voiceDebug = 'erro: ' + e; }
+		catch(e) { voiceDebug = 'erro: ' + e + ' | etapa: ' + voiceStage; }
 
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 		FlxG.sound.list.add(vocals);
