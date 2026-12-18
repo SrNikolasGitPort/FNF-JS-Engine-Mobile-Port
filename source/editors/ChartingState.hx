@@ -939,6 +939,44 @@ class ChartingState extends MusicBeatState
 
   function promptBackup()
   {
+    #if mobile
+    var latest:String = null;
+    if (FileSystem.exists('backups/'))
+    {
+      var files:Array<String> = FileSystem.readDirectory('backups/').filter(f -> f.endsWith('.json')).map(f -> 'backups/' + f);
+      files.sort((a, b) -> FlxSort.byValues(FlxSort.DESCENDING, FileSystem.stat(a).mtime.getTime(), FileSystem.stat(b).mtime.getTime()));
+      if (files.length > 0) latest = files[0];
+    }
+
+    if (latest == null)
+    {
+      CoolUtil.coolError('There is no backup saved yet.', "JS Engine Anti-Crash Tool");
+      return;
+    }
+
+    openSubState(new Prompt('This will load the latest backup (' + latest + ').\nThis action will clear current progress.\n\nProceed?', 0, function() {
+      try
+      {
+        var wrapper:SwagSong = Song.parseJSON(File.getContent(latest));
+        if (wrapper.song == null)
+        {
+          CoolUtil.coolError("Failed to load JSON – not a valid chart.json.", "JS Engine Anti-Crash Tool");
+          return;
+        }
+
+        PlayState.SONG = wrapper;
+        CoolUtil.currentDifficulty = "backup";
+
+        FlxG.resetState();
+      }
+      catch (e)
+      {
+        CoolUtil.coolError('Failed to load the backup.\nError: $e', "JS Engine Anti-Crash Tool");
+      };
+    }, null, ignoreWarnings));
+    return;
+    #end
+
     var fD:FileDialog = new FileDialog();
 
     fD.onOpen.add(f -> {
@@ -4503,12 +4541,17 @@ class ChartingState extends MusicBeatState
 
       if (!isAuto)
       {
+        #if mobile
+        var saved:String = saveMobileFile(gamingName + '.json', data.trim());
+        CoolUtil.toast(saved != null ? 'Chart saved at ' + saved : 'Could not save the chart.');
+        #else
         _file = new FileReference();
         _file.addEventListener(Event.COMPLETE, onSaveComplete);
         _file.addEventListener(Event.CANCEL, onSaveCancel);
         _file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
 
         _file.save(data.trim(), gamingName + ".json");
+        #end
       } else
       {
         // create backups folder if it doesn't exist yet
@@ -4568,13 +4611,37 @@ class ChartingState extends MusicBeatState
 
     if ((data != null) && (data.length > 0))
     {
+      #if mobile
+      var saved:String = saveMobileFile('events.json', data.trim());
+      CoolUtil.toast(saved != null ? 'Events saved at ' + saved : 'Could not save the events.');
+      #else
       _file = new FileReference();
       _file.addEventListener(Event.COMPLETE, onSaveComplete);
       _file.addEventListener(Event.CANCEL, onSaveCancel);
       _file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
       _file.save(data.trim(), "events.json");
+      #end
     }
   }
+
+  #if mobile
+  function saveMobileFile(name:String, content:String):Null<String>
+  {
+    var dir:String = mobile.backend.StorageUtil.directory + 'mods/data/';
+    try
+    {
+      if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+      dir += Paths.formatToSongPath(_song.song) + '/';
+      if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+      File.saveContent(dir + name, content);
+      return 'mods/data/' + Paths.formatToSongPath(_song.song) + '/' + name;
+    }
+    catch (e)
+    {
+      return null;
+    }
+  }
+  #end
 
   function onSaveComplete(_):Void
   {
