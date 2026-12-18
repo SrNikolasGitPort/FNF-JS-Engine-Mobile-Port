@@ -76,9 +76,6 @@ class MobileOptionsSubState extends BaseOptionsMenu
 		option = new Option('Chart Editor in Pause', 'Adds a Chart Editor button to the pause menu, so you can open the chart of the song you are playing.', 'chartEditorInPause', 'bool', false);
 		addOption(option);
 
-		option = new Option('Voice Load Log', 'Only for testing, meant for the Main Porter.\nShows on screen, when a song starts, how the opponent voice was loaded.\nLeave it off.', 'voiceLog', 'bool', false);
-		addOption(option);
-
 		option = new Option('FPS Info Size', 'How big the FPS counter and its info are.\nIt follows the size of your screen, so 100% looks the same on every phone.', 'fpsInfoSize', 'int', 100);
 		option.minValue = 50;
 		option.maxValue = 250;

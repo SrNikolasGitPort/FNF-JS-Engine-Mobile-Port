@@ -110,8 +110,6 @@ class PlayState extends MusicBeatState
 	public var inst:FlxSound;
 	public var vocals:FlxSound;
 	public var opponentVocals:FlxSound;
-	var voiceDebug:String = null;
-	var voiceStage:String = '';
 	var intro3:FlxSound;
 	var intro2:FlxSound;
 	var intro1:FlxSound;
@@ -2284,14 +2282,6 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.pitch = playbackRate;
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 
-		if (voiceDebug != null && ClientPrefs.voiceLog)
-		{
-			var dbg:FlxText = new FlxText(10, 120, FlxG.width - 20, voiceDebug + ' | tocando: ' + opponentVocals.playing + ' | volume: ' + opponentVocals.volume, 16);
-			dbg.cameras = [camHUD];
-			add(dbg);
-			new FlxTimer().start(15, function(_) { remove(dbg); dbg.destroy(); });
-		}
-
 		setSongTime(Math.max(0, startOnTime - 500) + Conductor.offset);
 		startOnTime = 0;
 
@@ -2412,16 +2402,11 @@ class PlayState extends MusicBeatState
 				var playerVocals = Paths.voices(curSong, diff, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? "Player" : boyfriend.vocalsFile);
 				vocals.loadEmbedded(playerVocals != null ? playerVocals : Paths.voices(curSong, diff));
 
-				var oppFile:String = (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile;
-				var oppVocals:Dynamic = null;
-				voiceStage = 'ler arquivo';
-				oppVocals = Paths.voices(curSong, diff, oppFile);
-				voiceStage = 'criar som';
+				var oppVocals = Paths.voices(curSong, diff, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? "Opponent" : dad.vocalsFile);
 				if(oppVocals != null) opponentVocals.loadEmbedded(oppVocals);
-				voiceDebug = 'dif: ' + diff + ' | oponente: ' + dad.vocalsFile + ' | carregou: ' + (oppVocals != null) + ' | tamanho: ' + opponentVocals.length;
 			}
 		}
-		catch(e) { voiceDebug = 'erro: ' + e + ' | etapa: ' + voiceStage; }
+		catch(e) {}
 
 		vocals.pitch = opponentVocals.pitch = playbackRate;
 		FlxG.sound.list.add(vocals);
