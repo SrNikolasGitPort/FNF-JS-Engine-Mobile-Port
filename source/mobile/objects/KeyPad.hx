@@ -5,6 +5,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.keyboard.FlxKey;
 import mobile.MobileControls;
 import mobile.MobileInput;
+import openfl.events.MouseEvent;
 
 using StringTools;
 
@@ -30,6 +31,46 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	var toggle:TouchButton;
 	var toggleId:Int;
 	var enabled:Bool = true;
+
+	static var current:KeyPad;
+	static var swallowing:Bool = false;
+
+	static function overPad(e:MouseEvent):Bool
+	{
+		if (current == null || !current.enabled || !current.exists)
+			return false;
+		final p = FlxG.game.globalToLocal(new openfl.geom.Point(e.stageX, e.stageY));
+		if (current.toggle.containsView(p.x, p.y))
+			return true;
+		if (collapsed)
+			return false;
+		for (button in current.keys)
+			if (button.containsView(p.x, p.y))
+				return true;
+		return false;
+	}
+
+	static function onMouseDown(e:MouseEvent):Void
+	{
+		swallowing = overPad(e);
+		if (swallowing)
+			e.stopImmediatePropagation();
+	}
+
+	static function onMouseMove(e:MouseEvent):Void
+	{
+		if (swallowing)
+			e.stopImmediatePropagation();
+	}
+
+	static function onMouseUp(e:MouseEvent):Void
+	{
+		if (swallowing)
+		{
+			swallowing = false;
+			e.stopImmediatePropagation();
+		}
+	}
 
 	static function k(image:String, key:FlxKey, label:String, sticky:Bool = false):KeySpec
 		return {image: image.startsWith('arrow_') ? image : 'key_' + image, key: key, label: label, sticky: sticky};
@@ -107,6 +148,11 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			add(button);
 		}
 
+		current = this;
+		FlxG.stage.addEventListener(MouseEvent.MOUSE_DOWN, onMouseDown, false, 1000);
+		FlxG.stage.addEventListener(MouseEvent.MOUSE_MOVE, onMouseMove, false, 1000);
+		FlxG.stage.addEventListener(MouseEvent.MOUSE_UP, onMouseUp, false, 1000);
+
 		toggleId = MobileInput.allocId();
 		toggle = new TouchButton(MobileControls.viewW - MARGIN - SIZE, MobileControls.viewH - MARGIN - SIZE, toggleId, MobileImages.get('key_toggle_open'), SIZE, SIZE);
 		toggle.hitPadding = 6;
@@ -140,6 +186,17 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 			if (collapsed && button.latched)
 				MobileInput.releaseAll();
 		}
+	}
+
+	override function destroy():Void
+	{
+		if (current == this)
+			current = null;
+		swallowing = false;
+		FlxG.stage.removeEventListener(MouseEvent.MOUSE_DOWN, onMouseDown);
+		FlxG.stage.removeEventListener(MouseEvent.MOUSE_MOVE, onMouseMove);
+		FlxG.stage.removeEventListener(MouseEvent.MOUSE_UP, onMouseUp);
+		super.destroy();
 	}
 
 	public function setActive(value:Bool):Void
