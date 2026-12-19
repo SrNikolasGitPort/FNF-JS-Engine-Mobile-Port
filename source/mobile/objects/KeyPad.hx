@@ -31,6 +31,7 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	var toggle:TouchButton;
 	var toggleId:Int;
 	var enabled:Bool = true;
+	var idleAlpha:Float = 1;
 
 	static var current:KeyPad;
 	static var swallowing:Bool = false;
@@ -131,21 +132,30 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 	{
 		super();
 
-		final rows = Math.ceil(spec.length / PER_ROW);
-		final x0 = MobileControls.viewW - MARGIN - PER_ROW * (SIZE + GAP) + GAP;
+		final dpad:Array<KeySpec> = [for (s in spec) if (s.image.startsWith('arrow_')) s];
+		final others:Array<KeySpec> = [for (s in spec) if (!s.image.startsWith('arrow_')) s];
+
+		idleAlpha = alpha;
+		final rows = Std.int(Math.max(1, Math.ceil(others.length / PER_ROW)));
+		final perRow = Std.int(Math.max(1, Math.ceil(others.length / rows)));
+		final x0 = MobileControls.viewW - MARGIN - perRow * (SIZE + GAP) + GAP;
 		final y0 = MobileControls.viewH - MARGIN - SIZE - GAP - SIZE;
-		for (i in 0...spec.length)
+		for (i in 0...others.length)
+			addKey(others[i], x0 + (i % perRow) * (SIZE + GAP), y0 - (rows - 1 - Std.int(i / perRow)) * (SIZE + GAP));
+
+		final step = SIZE + GAP;
+		final cx = MARGIN + step;
+		final top = MobileControls.viewH - MARGIN - 3 * SIZE - 2 * GAP;
+		for (s in dpad)
 		{
-			final col = i % PER_ROW;
-			final row = Std.int(i / PER_ROW);
-			final s = spec[i];
-			final button = new TouchButton(x0 + col * (SIZE + GAP), y0 - (rows - 1 - row) * (SIZE + GAP), MobileInput.allocId(), MobileImages.get(s.image), SIZE, SIZE);
-			button.sticky = s.sticky == true;
-			button.setCaption(s.label);
-			MobileInput.bindKey(button, s.key);
-			button.setIdleAlpha(alpha);
-			keys.push(button);
-			add(button);
+			if (s.key == FlxKey.UP)
+				addKey(s, cx, top);
+			else if (s.key == FlxKey.LEFT)
+				addKey(s, MARGIN, top + step);
+			else if (s.key == FlxKey.RIGHT)
+				addKey(s, MARGIN + 2 * step, top + step);
+			else
+				addKey(s, cx, top + 2 * step);
 		}
 
 		current = this;
@@ -162,6 +172,17 @@ class KeyPad extends FlxTypedGroup<TouchButton>
 		add(toggle);
 
 		apply();
+	}
+
+	function addKey(s:KeySpec, x:Float, y:Float):Void
+	{
+		final button = new TouchButton(x, y, MobileInput.allocId(), MobileImages.get(s.image), SIZE, SIZE);
+		button.sticky = s.sticky == true;
+		button.setCaption(s.label);
+		MobileInput.bindKey(button, s.key);
+		button.setIdleAlpha(idleAlpha);
+		keys.push(button);
+		add(button);
 	}
 
 	override function update(elapsed:Float):Void
