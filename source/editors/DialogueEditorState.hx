@@ -447,6 +447,10 @@ class DialogueEditorState extends MusicBeatState
 
 	var _file:FileReference = null;
 	function loadDialogue() {
+		#if mobile
+		CoolUtil.toast('Opening a file picker is not available on mobile.');
+		return;
+		#end
 		var jsonFilter:FileFilter = new FileFilter('JSON', 'json');
 		_file = new FileReference();
 		_file.addEventListener(Event.SELECT, onLoadComplete);
@@ -515,11 +519,15 @@ class DialogueEditorState extends MusicBeatState
 		var data:String = Json.stringify(dialogueFile, "\t");
 		if (data.length > 0)
 		{
+			#if mobile
+			CoolUtil.saveInMods('data/dialogue', "dialogue.json", data);
+			#else
 			_file = new FileReference();
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
 			_file.save(data, "dialogue.json");
+			#end
 		}
 	}
 

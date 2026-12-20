@@ -512,6 +512,32 @@ class CoolUtil
 		#end
 	}
 
+	#if mobile
+	public static function saveInMods(folder:String, name:String, content:String):Void
+	{
+		var path:String = mobile.backend.StorageUtil.directory + 'mods/';
+		try
+		{
+			for (part in (folder + '/').split('/'))
+			{
+				if (part == '')
+					continue;
+				if (!sys.FileSystem.exists(path))
+					sys.FileSystem.createDirectory(path);
+				path += part + '/';
+			}
+			if (!sys.FileSystem.exists(path))
+				sys.FileSystem.createDirectory(path);
+			sys.io.File.saveContent(path + name, content);
+			toast('Saved at mods/' + folder + '/' + name);
+		}
+		catch (e)
+		{
+			toast('Could not save ' + name);
+		}
+	}
+	#end
+
 	public static function toast(message:String):Void
 	{
 		var text:FlxText = new FlxText(8, 0, 1280, message, 24);
